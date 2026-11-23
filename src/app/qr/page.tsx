@@ -162,7 +162,7 @@ export default function QRStudioPage() {
     return token ? { authorization: `Bearer ${token}` } : {};
   };
 
-  const fetchQRs = async (token?: string) => {
+  const fetchQRs = async (token?: string, retryCount = 0) => {
     setLoading(true);
     try {
       const res = await fetch(`/api/qr?t=${Date.now()}`, {
@@ -178,10 +178,18 @@ export default function QRStudioPage() {
       } else {
         if (res.status === 401) {
           handleLogout();
+        } else if (retryCount < 2) {
+          // Si Supabase estaba en reposo (cold start), reintenta automáticamente
+          setTimeout(() => fetchQRs(token, retryCount + 1), 2500);
+          return;
         }
       }
     } catch (err) {
       console.error("Error fetching QRs:", err);
+      if (retryCount < 2) {
+        setTimeout(() => fetchQRs(token, retryCount + 1), 2500);
+        return;
+      }
     } finally {
       setLoading(false);
     }
