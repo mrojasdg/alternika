@@ -45,11 +45,8 @@ export function createDefaultParticipants(): Participant[] {
 
 export type PosadaGameId =
   | "ruleta"
-  | "trivia"
-  | "mimica"
-  | "retos"
-  | "loteria"
-  | "marcador";
+  | "trineo-navideno"
+  | "navidad-pineda-awards";
 
 export interface PosadaGameItem {
   id: PosadaGameId;
@@ -66,7 +63,7 @@ export const POSADA_GAMES: PosadaGameItem[] = [
   {
     id: "ruleta",
     title: "Ruleta Digital",
-    shortTitle: "Ruleta",
+    shortTitle: "Ruleta Digital",
     description:
       "Sortea 1 persona al azar, arma 2 equipos de 6 al instante o escoge 10 participantes rápido.",
     badge: "Disponible",
@@ -75,55 +72,22 @@ export const POSADA_GAMES: PosadaGameItem[] = [
     emoji: "🎡",
   },
   {
-    id: "trivia",
-    title: "Trivia Navideña",
-    shortTitle: "Trivia",
+    id: "trineo-navideno",
+    title: "Trineo navideño",
+    shortTitle: "Trineo navideño",
     description:
-      "Preguntas rápidas de cultura, familia y Navidad con temporizador y puntaje en vivo.",
+      "Próxima dinámica navideña familiar lista para configurarse en esta sección.",
     badge: "Próximamente",
     status: "coming_soon",
     accent: "from-emerald-400 to-teal-500",
-    emoji: "🎄",
+    emoji: "🛷",
   },
   {
-    id: "mimica",
-    title: "Dígalo con Mímica",
-    shortTitle: "Mímica",
+    id: "navidad-pineda-awards",
+    title: "Navidad Pineda Awards",
+    shortTitle: "Navidad Pineda Awards",
     description:
-      "Tarjetas aleatorias de películas, canciones y frases para adivinar contra reloj.",
-    badge: "Próximamente",
-    status: "coming_soon",
-    accent: "from-sky-400 to-indigo-500",
-    emoji: "🎭",
-  },
-  {
-    id: "retos",
-    title: "Retos y Castigos",
-    shortTitle: "Retos",
-    description:
-      "Dinámicas divertidas, retos familiares y castigos exprés para encender el ambiente.",
-    badge: "Próximamente",
-    status: "coming_soon",
-    accent: "from-rose-400 to-pink-600",
-    emoji: "🔥",
-  },
-  {
-    id: "loteria",
-    title: "Lotería / Bingo",
-    shortTitle: "Lotería",
-    description:
-      "Baraja digital automática con historial de cartas cantadas para toda la familia.",
-    badge: "Próximamente",
-    status: "coming_soon",
-    accent: "from-purple-400 to-fuchsia-500",
-    emoji: "🃏",
-  },
-  {
-    id: "marcador",
-    title: "Marcador de Equipos",
-    shortTitle: "Marcador",
-    description:
-      "Lleva el tablero de puntos entre los equipos durante toda la posada.",
+      "Premiación especial de la familia Pineda con categorías, nominados y ganadores.",
     badge: "Próximamente",
     status: "coming_soon",
     accent: "from-amber-300 to-yellow-500",

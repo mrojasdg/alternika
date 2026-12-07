@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function CustomCursor() {
+  const pathname = usePathname();
   const [mousePosition, setMousePosition] = useState({ x: -100, y: -100 });
   const [cursorText, setCursorText] = useState("");
   const [isActiveTarget, setIsActiveTarget] = useState(false);
 
+  const isDisabledRoute = pathname?.startsWith("/posada");
+
   useEffect(() => {
+    if (isDisabledRoute) return;
+
     const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
 
@@ -27,7 +33,9 @@ export function CustomCursor() {
 
     window.addEventListener("mousemove", handleMouseMove);
     return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
+  }, [isDisabledRoute]);
+
+  if (isDisabledRoute) return null;
 
   return (
     <AnimatePresence>
