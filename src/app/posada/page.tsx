@@ -87,16 +87,13 @@ export default function PosadaPage() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h1 className="text-base sm:text-xl font-black text-white font-display tracking-tight truncate">
-                    Posada Familiar
+                    Posada Pineda 2026
                   </h1>
                   <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-[10px] font-black uppercase tracking-wider text-amber-300">
                     <Sparkles className="w-3 h-3" />
                     Juegos
                   </span>
                 </div>
-                <p className="text-[11px] sm:text-xs text-slate-400 truncate">
-                  Centro interactivo de dinámicas y sorteos
-                </p>
               </div>
             </div>
 
@@ -259,7 +256,7 @@ export default function PosadaPage() {
             <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
               <div>
                 <span className="text-[11px] font-black uppercase tracking-widest text-amber-300">
-                  🎄 Posada Familiar
+                  🎄 Posada Pineda 2026
                 </span>
                 <h2 className="text-xl sm:text-2xl font-black text-white font-display">
                   Menú de Juegos

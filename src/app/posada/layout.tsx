@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Posada Familiar | Ruleta Digital & Juegos Navideños",
+  title: "Posada Pineda 2026",
   description:
-    "Centro interactivo de juegos para la Posada: Ruleta digital, sorteo rápido de equipos 6 vs 6, grupos de 10 personas y dinámicas navideñas.",
+    "Ruleta digital, sorteo rápido de equipos 6 vs 6, grupos de 10 personas y juegos de la Posada Pineda 2026.",
 };
 
 export default function PosadaLayout({
