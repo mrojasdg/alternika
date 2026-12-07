@@ -180,7 +180,7 @@ export default function PosadaPage() {
                           : "bg-slate-800 text-slate-400"
                       }`}
                     >
-                      Pronto
+                      Próximamente
                     </span>
                   )}
                 </button>
@@ -200,33 +200,22 @@ export default function PosadaPage() {
             onCelebrate={triggerConfetti}
           />
         ) : (
-          <div className="max-w-2xl mx-auto my-10">
+          <div className="max-w-xl mx-auto my-12">
             <div className="rounded-[2rem] bg-gradient-to-b from-[#0f1c2e] to-[#08101e] border border-amber-400/25 p-8 sm:p-12 text-center shadow-2xl space-y-5 relative overflow-hidden">
               <div className="w-20 h-20 rounded-3xl bg-slate-900 border border-amber-400/30 flex items-center justify-center text-4xl mx-auto shadow-lg">
                 {activeGame.emoji}
-              </div>
-
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-black uppercase tracking-wider">
-                <Lock className="w-3.5 h-3.5" />
-                <span>Sección lista para activar</span>
               </div>
 
               <h2 className="text-2xl sm:text-4xl font-black text-white font-display">
                 {activeGame.title}
               </h2>
 
-              <p className="text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed">
-                {activeGame.description}
-              </p>
+              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-black uppercase tracking-widest">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Próximamente</span>
+              </div>
 
-              <p className="text-xs text-slate-400">
-                Este espacio ya está reservado en el menú de{" "}
-                <strong className="text-amber-300">/posada</strong>. Cuando me
-                pases las reglas o contenido de este juego, lo encendemos aquí
-                al instante.
-              </p>
-
-              <div className="pt-3">
+              <div className="pt-4">
                 <button
                   onClick={() => setActiveGameId("ruleta")}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg transition-colors active:scale-95"
@@ -304,9 +293,11 @@ export default function PosadaPage() {
                     <h3 className="text-base font-black text-white font-display">
                       {game.title}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                      {game.description}
-                    </p>
+                    {game.status === "ready" && game.description && (
+                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                        {game.description}
+                      </p>
+                    )}
                   </button>
                 );
               })}
