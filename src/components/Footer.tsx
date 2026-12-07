@@ -7,8 +7,14 @@ import { Instagram, Linkedin, Facebook, Mail, Globe } from "lucide-react";
 export function Footer() {
   const pathname = usePathname();
 
-  // Hide footer completely on digital card route (/maurojas) and private QR studio (/qr, /r)
-  if (pathname?.includes("/maurojas") || pathname?.startsWith("/qr") || pathname?.startsWith("/r")) {
+  // Hide footer completely on digital card routes, private QR studio (/qr, /r), and Posada games (/posada)
+  if (
+    pathname?.includes("/maurojas") ||
+    pathname?.includes("/mauriciorojas") ||
+    pathname?.startsWith("/qr") ||
+    pathname?.startsWith("/r") ||
+    pathname?.startsWith("/posada")
+  ) {
     return null;
   }
 
