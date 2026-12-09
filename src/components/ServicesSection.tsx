@@ -186,7 +186,7 @@ export function ServicesSection() {
             ¿Tienes un requerimiento específico o necesitas un proyecto a la medida?
           </p>
           <a
-            href="mailto:hola@alternika.com.mx"
+            href="mailto:contacto@alternika.com.mx"
             className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-cyan-accent hover:bg-cyan-hover text-slate-950 font-extrabold text-xs sm:text-sm transition-all shadow-[0_0_20px_rgba(0,240,255,0.3)] active:scale-95 shrink-0"
           >
             <span>Cotizar un Proyecto</span>

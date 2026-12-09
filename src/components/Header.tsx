@@ -35,7 +35,7 @@ export function Header() {
     { name: "Proyectos", href: "/proyectos" },
     { name: "Servicios", href: "/#servicios" },
     { name: "Quiénes Somos", href: "/#quienes-somos" },
-    { name: "Contacto", href: "mailto:hola@alternika.com.mx" },
+    { name: "Contacto", href: "mailto:contacto@alternika.com.mx" },
   ];
 
   return (
@@ -79,7 +79,7 @@ export function Header() {
             {/* CTA Button */}
             <div className="hidden md:flex items-center">
               <Link
-                href="mailto:hola@alternika.com.mx"
+                href="mailto:contacto@alternika.com.mx"
                 className="group relative inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-cyan-accent/50 bg-cyan-dim text-white text-xs md:text-sm font-semibold transition-all duration-300 hover:border-cyan-accent hover:shadow-[0_0_20px_rgba(0,240,255,0.4)]"
                 data-cursor="HABLEMOS"
               >
@@ -120,7 +120,7 @@ export function Header() {
                   </Link>
                 ))}
                 <a
-                  href="mailto:hola@alternika.com.mx"
+                  href="mailto:contacto@alternika.com.mx"
                   onClick={() => setMobileMenuOpen(false)}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-cyan-accent text-slate-950 font-bold text-sm hover:bg-cyan-hover transition-colors mt-2"
                 >

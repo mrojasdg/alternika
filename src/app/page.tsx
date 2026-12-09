@@ -98,7 +98,7 @@ export default function Home() {
             </Link>
 
             <a
-              href="mailto:hola@alternika.com.mx"
+              href="mailto:contacto@alternika.com.mx"
               className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full border border-slate-700/90 bg-[#09152e]/80 hover:bg-[#0e2045] hover:border-cyan-accent/50 text-white font-semibold text-xs sm:text-sm md:text-base transition-all duration-300 active:scale-95"
             >
               <span>Contacto Directo</span>

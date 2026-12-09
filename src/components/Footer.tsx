@@ -46,11 +46,11 @@ export function Footer() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-4">
               <a
-                href="mailto:hola@alternika.com.mx"
+                href="mailto:contacto@alternika.com.mx"
                 className="inline-flex items-center gap-3 px-8 py-3.5 rounded-full border border-slate-700 bg-bg-card hover:border-cyan-accent hover:text-cyan-accent text-white font-semibold text-base md:text-lg transition-all duration-300 shadow-md group"
               >
                 <Mail className="w-5 h-5 text-cyan-accent group-hover:scale-110 transition-transform" />
-                <span>hola@alternika.com.mx</span>
+                <span>contacto@alternika.com.mx</span>
               </a>
 
               <div className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-slate-800 bg-bg-card/50 text-slate-300 text-sm font-medium">
