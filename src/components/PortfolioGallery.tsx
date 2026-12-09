@@ -45,6 +45,14 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     description: "Diseño de logotipo orgánico y etiquetas artesanales sobre papel texturizado para marca floral."
   },
   {
+    id: "stand-corona-extra",
+    src: "/portafolio/Stand-Corona-Extra.jpg",
+    title: "Stand Experiencial & Lounge Corona Extra",
+    category: "Espacios & BTL",
+    tag: "Activación BTL & Stand",
+    description: "Diseño arquitectónico y ambientación de pabellón comercial en madera con barra lounge para Corona Extra."
+  },
+  {
     id: "stand-rayban-neverhide",
     src: "/portafolio/Stand-RayBan-NeverHide.jpg",
     title: "Stand BTL Ray-Ban Never Hide",
@@ -117,14 +125,6 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     description: "Pauta publicitaria a página completa para revista especializada con composición tipográfica de impacto."
   },
   {
-    id: "diseno-flyer",
-    src: "/portafolio/Diseno-Flyer.jpg",
-    title: "Diseño de Flyer Promocional",
-    category: "Editorial",
-    tag: "Diseño Publicitario",
-    description: "Material impreso promocional de alto contraste visual para punto de venta y eventos de captación."
-  },
-  {
     id: "diseno-gafetes",
     src: "/portafolio/Diseno-Gafetes.jpg",
     title: "Diseño de Gafetes y Acreditaciones",
@@ -141,14 +141,6 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     description: "Creatividades digitales optimizadas para campañas de display, portales web y e-commerce."
   },
   {
-    id: "diseno-banner-web1",
-    src: "/portafolio/Diseno-Banner-Web1.jpg",
-    title: "Banners Promocionales para E-Commerce",
-    category: "Digital",
-    tag: "Diseño Web",
-    description: "Piezas gráficas para cabeceras web orientadas a maximizar la tasa de conversión y clics."
-  },
-  {
     id: "redes-sociales1",
     src: "/portafolio/redes-sociales1.png",
     title: "Campaña Estratégica en Redes Sociales I",
@@ -163,14 +155,6 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     category: "Social Media",
     tag: "Social Media",
     description: "Post publicitario para pauta digital enfocado en interacción, alcance y posicionamiento de marca."
-  },
-  {
-    id: "redessociales2-alt",
-    src: "/portafolio/redessociales2.jpg",
-    title: "Campaña Estratégica en Redes Sociales III",
-    category: "Social Media",
-    tag: "Social Media",
-    description: "Estrategia gráfica de publicaciones e historias con alta tasa de interacción y engagement."
   },
   {
     id: "redes-sociales-3",
