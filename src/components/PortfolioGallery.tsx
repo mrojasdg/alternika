@@ -17,16 +17,50 @@ export interface PortfolioItem {
   category: string;
   tag: string;
   description: string;
+  width: number;
+  height: number;
 }
 
 export const PORTFOLIO_GALLERY: PortfolioItem[] = [
+  {
+    id: "stand-imbera-abastur",
+    src: "/portafolio/Stand-Imbera-Abastur.webp",
+    title: "Diseño de Stand Imbera · Abastur",
+    category: "Espacios & BTL",
+    tag: "Diseño de Stand",
+    description: "Diseño arquitectónico, gráfica iluminada y dirección visual del pabellón Imbera y Repare para expo Abastur.",
+    width: 1024,
+    height: 576
+  },
+  {
+    id: "stand-dlg-medic",
+    src: "/portafolio/Stand-DLG-Medic.webp",
+    title: "Diseño de Stand DLG Medic",
+    category: "Espacios & BTL",
+    tag: "Diseño de Stand",
+    description: "Propuesta de stand modular corporativo con exhibidores curvos e identidad visual para DLG Medic Salud y Confort.",
+    width: 1024,
+    height: 768
+  },
+  {
+    id: "anuncio-revista-walworth",
+    src: "/portafolio/Anuncio-Revista-Walworth.webp",
+    title: "Anuncio de Revista Grupo Walworth",
+    category: "Editorial",
+    tag: "Publicidad Impresa",
+    description: "Diseño de inserción publicitaria a página completa en revista industrial con render 3D de válvula y simulación de fluidos.",
+    width: 1024,
+    height: 768
+  },
   {
     id: "branding-papeleria-idecco",
     src: "/portafolio/Branding-Papeleria-IDECCO.webp",
     title: "Identidad Corporativa & Papelería IDECCO",
     category: "Branding",
     tag: "Identidad Corporativa",
-    description: "Desarrollo de marca, tarjetas de presentación, libretas y papelería institucional para IDECCO."
+    description: "Desarrollo de marca, tarjetas de presentación, libretas y papelería institucional para IDECCO.",
+    width: 1024,
+    height: 768
   },
   {
     id: "catalogo-ferbel-vehiculos",
@@ -34,7 +68,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Catálogo Ferbel Vehículos Especializados",
     category: "Editorial",
     tag: "Diseño Editorial",
-    description: "Maquetación y diseño de catálogo corporativo para vehículos especializados, ambulancias y blindaje Ferbel."
+    description: "Maquetación y diseño de catálogo corporativo para vehículos especializados, ambulancias y blindaje Ferbel.",
+    width: 1024,
+    height: 768
   },
   {
     id: "branding-floral-design",
@@ -42,7 +78,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Identidad & Logotipo Floral Design",
     category: "Branding",
     tag: "Logotipo & Aplicaciones",
-    description: "Diseño de logotipo orgánico y etiquetas artesanales sobre papel texturizado para marca floral."
+    description: "Diseño de logotipo orgánico y etiquetas artesanales sobre papel texturizado para marca floral.",
+    width: 1024,
+    height: 576
   },
   {
     id: "stand-corona-extra",
@@ -50,7 +88,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Stand Experiencial & Lounge Corona Extra",
     category: "Espacios & BTL",
     tag: "Activación BTL & Stand",
-    description: "Diseño arquitectónico y ambientación de pabellón comercial en madera con barra lounge para Corona Extra."
+    description: "Diseño arquitectónico y ambientación de pabellón comercial en madera con barra lounge para Corona Extra.",
+    width: 1024,
+    height: 768
   },
   {
     id: "stand-rayban-neverhide",
@@ -58,7 +98,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Stand BTL Ray-Ban Never Hide",
     category: "Espacios & BTL",
     tag: "Activación BTL & Stand",
-    description: "Diseño y producción de módulo promocional en centro comercial con exhibidores y cabina DJ para Ray-Ban."
+    description: "Diseño y producción de módulo promocional en centro comercial con exhibidores y cabina DJ para Ray-Ban.",
+    width: 1024,
+    height: 768
   },
   {
     id: "rotulacion-unidad-movil-salud",
@@ -66,7 +108,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Rotulación Unidad Móvil Mastográfica",
     category: "Publicidad",
     tag: "Rotulación Vehicular",
-    description: "Diseño gráfico y rotulación integral de gran formato para unidad médica móvil de atención mastográfica."
+    description: "Diseño gráfico y rotulación integral de gran formato para unidad médica móvil de atención mastográfica.",
+    width: 968,
+    height: 726
   },
   {
     id: "valla-telcel-samsung-f300",
@@ -74,7 +118,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Valla Exterior Telcel · Samsung F300 Hot",
     category: "Espacios & BTL",
     tag: "Publicidad Exterior (OOH)",
-    description: "Diseño de campaña exterior en valla publicitaria de gran formato para Telcel y Samsung Mobile."
+    description: "Diseño de campaña exterior en valla publicitaria de gran formato para Telcel y Samsung Mobile.",
+    width: 640,
+    height: 480
   },
   {
     id: "branding-1",
@@ -82,7 +128,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Identidad Corporativa & Manual de Marca",
     category: "Branding",
     tag: "Manual Normativo",
-    description: "Construcción de logotipo, retícula de construcción, paleta de color y lineamientos normativos."
+    description: "Construcción de logotipo, retícula de construcción, paleta de color y lineamientos normativos.",
+    width: 1600,
+    height: 1215
   },
   {
     id: "branding-2",
@@ -90,7 +138,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Sistema de Identidad & Papelería",
     category: "Branding",
     tag: "Papelería Corporativa",
-    description: "Estandarización de aplicaciones de marca, papelería institucional y elementos de presentación."
+    description: "Estandarización de aplicaciones de marca, papelería institucional y elementos de presentación.",
+    width: 1250,
+    height: 764
   },
   {
     id: "branding-3",
@@ -98,7 +148,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Arquitectura de Marca & Logotipo",
     category: "Branding",
     tag: "Identidad Visual",
-    description: "Conceptualización tipográfica y gráfica para posicionamiento y distinción en el mercado."
+    description: "Conceptualización tipográfica y gráfica para posicionamiento y distinción en el mercado.",
+    width: 1447,
+    height: 1312
   },
   {
     id: "logo-yogurthyfrutas",
@@ -106,7 +158,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño de Logotipo Yogurt & Frutas",
     category: "Branding",
     tag: "Identidad de Marca",
-    description: "Logotipo moderno y fresco diseñado para el sector de alimentos saludables y lácteos."
+    description: "Logotipo moderno y fresco diseñado para el sector de alimentos saludables y lácteos.",
+    width: 1000,
+    height: 558
   },
   {
     id: "diseno-catalogos",
@@ -114,7 +168,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño de Catálogo Industrial",
     category: "Editorial",
     tag: "Diseño Editorial",
-    description: "Maquetación y diagramación de catálogo corporativo para línea de productos industriales."
+    description: "Maquetación y diagramación de catálogo corporativo para línea de productos industriales.",
+    width: 840,
+    height: 600
   },
   {
     id: "anuncio-revista",
@@ -122,7 +178,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño de Anuncio de Revista",
     category: "Editorial",
     tag: "Publicidad Impresa",
-    description: "Pauta publicitaria a página completa para revista especializada con composición tipográfica de impacto."
+    description: "Pauta publicitaria a página completa para revista especializada con composición tipográfica de impacto.",
+    width: 510,
+    height: 660
   },
   {
     id: "diseno-gafetes",
@@ -130,7 +188,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño de Gafetes y Acreditaciones",
     category: "Editorial",
     tag: "Identidad Institucional",
-    description: "Credenciales corporativas con código de seguridad y diseño normativo para personal de eventos."
+    description: "Credenciales corporativas con código de seguridad y diseño normativo para personal de eventos.",
+    width: 750,
+    height: 546
   },
   {
     id: "diseno-banner-web",
@@ -138,7 +198,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño de Banner Web Comercial",
     category: "Digital",
     tag: "Diseño Web",
-    description: "Creatividades digitales optimizadas para campañas de display, portales web y e-commerce."
+    description: "Creatividades digitales optimizadas para campañas de display, portales web y e-commerce.",
+    width: 1200,
+    height: 350
   },
   {
     id: "redes-sociales1",
@@ -146,7 +208,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Campaña Estratégica en Redes Sociales I",
     category: "Social Media",
     tag: "Social Media",
-    description: "Parrilla de contenido visual y creatividades publicitarias para ecosistema de redes sociales."
+    description: "Parrilla de contenido visual y creatividades publicitarias para ecosistema de redes sociales.",
+    width: 1500,
+    height: 1500
   },
   {
     id: "redes-sociales2-jpg",
@@ -154,7 +218,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Campaña Estratégica en Redes Sociales II",
     category: "Social Media",
     tag: "Social Media",
-    description: "Post publicitario para pauta digital enfocado en interacción, alcance y posicionamiento de marca."
+    description: "Post publicitario para pauta digital enfocado en interacción, alcance y posicionamiento de marca.",
+    width: 1200,
+    height: 1200
   },
   {
     id: "redes-sociales-3",
@@ -162,7 +228,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Campaña Estratégica en Redes Sociales IV",
     category: "Social Media",
     tag: "Social Media",
-    description: "Diseño de creatividades para anuncios pagados en Instagram y LinkedIn con enfoque comercial."
+    description: "Diseño de creatividades para anuncios pagados en Instagram y LinkedIn con enfoque comercial.",
+    width: 1200,
+    height: 1200
   },
   {
     id: "diseno-grafico-1",
@@ -170,7 +238,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño Gráfico & Composición Publicitaria",
     category: "Publicidad",
     tag: "Composición Gráfica",
-    description: "Composición gráfica con tratamiento fotográfico, armonía cromática y balance tipográfico."
+    description: "Composición gráfica con tratamiento fotográfico, armonía cromática y balance tipográfico.",
+    width: 960,
+    height: 720
   },
   {
     id: "diseno-stand",
@@ -178,15 +248,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño de Stand para Expo I",
     category: "Espacios & BTL",
     tag: "Diseño de Stand",
-    description: "Propuesta arquitectónica y gráfica de stand para ferias industriales y convenciones comerciales."
-  },
-  {
-    id: "diseno-stand-2",
-    src: "/portafolio/Diseno-Stand-2.webp",
-    title: "Diseño de Stand para Expo II",
-    category: "Espacios & BTL",
-    tag: "Diseño de Stand",
-    description: "Gráficos de gran formato, señalética y ambientación corporativa para pabellón de marca."
+    description: "Propuesta arquitectónica y gráfica de stand para ferias industriales y convenciones comerciales.",
+    width: 659,
+    height: 462
   },
   {
     id: "diseno-valla",
@@ -194,15 +258,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño de Valla Publicitaria I",
     category: "Espacios & BTL",
     tag: "Publicidad Exterior (OOH)",
-    description: "Cartelera espectacular de gran formato con mensaje comercial conciso y máxima legibilidad."
-  },
-  {
-    id: "diseno-valla-2",
-    src: "/portafolio/Diseno-valla-2.webp",
-    title: "Diseño de Valla Publicitaria II",
-    category: "Espacios & BTL",
-    tag: "Publicidad Exterior (OOH)",
-    description: "Valla panorámica de alto contraste con dirección de arte para vialidades de alto tráfico."
+    description: "Cartelera espectacular de gran formato con mensaje comercial conciso y máxima legibilidad.",
+    width: 527,
+    height: 327
   },
   {
     id: "diseno-y-modelado-3d",
@@ -210,7 +268,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Diseño & Modelado 3D de Producto",
     category: "Modelado 3D",
     tag: "Modelado 3D",
-    description: "Modelado tridimensional técnico y render fotorrealista para exhibición de catálogo y producto."
+    description: "Modelado tridimensional técnico y render fotorrealista para exhibición de catálogo y producto.",
+    width: 800,
+    height: 600
   },
   {
     id: "modelado3d-1",
@@ -218,7 +278,9 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     title: "Render Industrial & Simulación 3D",
     category: "Modelado 3D",
     tag: "Render Fotorrealista",
-    description: "Visualización técnica con simulación de texturas y materiales fotorrealistas de alta fidelidad."
+    description: "Visualización técnica con simulación de texturas y materiales fotorrealistas de alta fidelidad.",
+    width: 800,
+    height: 517
   }
 ];
 
@@ -285,7 +347,7 @@ export function PortfolioGallery({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeLightboxIndex, filteredGallery.length]);
 
-  // Lock body scroll during lightbox
+  // Lock page scroll when lightbox modal is open
   useEffect(() => {
     if (activeLightboxIndex !== null) {
       document.body.style.overflow = "hidden";
@@ -297,7 +359,7 @@ export function PortfolioGallery({
     };
   }, [activeLightboxIndex]);
 
-  // Touch swipe support on mobile
+  // Mobile swipe gestures
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.touches[0].clientX);
   };
@@ -314,20 +376,38 @@ export function PortfolioGallery({
     setTouchStartX(null);
   };
 
+  const activeItem =
+    activeLightboxIndex !== null ? filteredGallery[activeLightboxIndex] : null;
+
+  // Smart responsive sizing: expands high-res & medium images cleanly up to full stage
+  // while protecting smaller originals (< 650px wide) from over-pixelation
+  const getLightboxFrameStyle = (item: PortfolioItem): React.CSSProperties => {
+    const ratio = item.width / item.height;
+    const maxDesktopPx =
+      item.width >= 900
+        ? 1560
+        : item.width >= 700
+        ? Math.round(item.width * 1.45)
+        : Math.round(item.width * 1.38);
+
+    return {
+      aspectRatio: `${item.width} / ${item.height}`,
+      width: `min(100%, ${maxDesktopPx}px, calc(76dvh * ${ratio.toFixed(4)}))`,
+      maxHeight: "78dvh",
+    };
+  };
+
   return (
     <section className="space-y-6">
-      {/* Optional Title Header */}
       {showSectionHeader && (
         <div>
-          {badge && (
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-cyan-accent uppercase tracking-wider mb-1">
-              <span className="w-2 h-2 rounded-full bg-cyan-accent" />
-              <span>{badge}</span>
-            </div>
-          )}
-          <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-white font-display">
+          <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-cyan-accent uppercase tracking-wider mb-1">
+            <span className="w-2 h-2 rounded-full bg-cyan-accent" />
+            <span>{badge}</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-white font-display">
             {title}
-          </h3>
+          </h2>
         </div>
       )}
 
@@ -371,8 +451,8 @@ export function PortfolioGallery({
             <Image
               src={item.src}
               alt={item.title}
-              width={800}
-              height={600}
+              width={item.width}
+              height={item.height}
               className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105 block"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
@@ -402,23 +482,23 @@ export function PortfolioGallery({
       </div>
 
       {/* ======================================================== */}
-      {/* FULLSCREEN LIGHTBOX MODAL (Image occupies full available height) */}
+      {/* FULLSCREEN LIGHTBOX MODAL (Maximizes size on Desktop & Mobile) */}
       {/* ======================================================== */}
       <AnimatePresence>
-        {activeLightboxIndex !== null && filteredGallery[activeLightboxIndex] && (
+        {activeLightboxIndex !== null && activeItem && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-[#02050f]/95 backdrop-blur-2xl flex flex-col justify-between p-2 sm:p-4 select-none overflow-hidden"
+            className="fixed inset-0 z-50 bg-[#02050f]/95 backdrop-blur-2xl flex flex-col justify-between p-2.5 sm:p-4 md:p-5 select-none overflow-hidden"
             onClick={handleCloseLightbox}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
             {/* Top Bar */}
             <div
-              className="w-full max-w-7xl mx-auto flex items-center justify-between py-1.5 px-2 relative z-30"
+              className="w-full max-w-[96vw] mx-auto flex items-center justify-between py-1 px-1 relative z-30 shrink-0"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center gap-3">
@@ -426,7 +506,7 @@ export function PortfolioGallery({
                   {activeLightboxIndex + 1} / {filteredGallery.length}
                 </span>
                 <span className="hidden sm:inline-block text-xs text-slate-400 font-medium">
-                  {filteredGallery[activeLightboxIndex].category}
+                  {activeItem.category}
                 </span>
               </div>
 
@@ -444,73 +524,72 @@ export function PortfolioGallery({
               </div>
             </div>
 
-            {/* Main Stage: Image fills available height (up to ~84vh) */}
+            {/* Main Stage: Full width on mobile (side arrows hidden on xs so image goes edge-to-edge) */}
             <div
-              className="relative w-full max-w-7xl mx-auto flex-1 flex items-center justify-between gap-1 sm:gap-4 my-1 min-h-0"
+              className="relative w-full max-w-[96vw] mx-auto flex-1 flex items-center justify-between gap-2 sm:gap-4 my-1.5 min-h-0"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Prev Button */}
+              {/* Prev Button (desktop/tablet) */}
               <button
                 onClick={handlePrevImage}
-                className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-slate-950/80 border border-slate-800 hover:border-cyan-accent hover:bg-cyan-accent hover:text-slate-950 text-white flex items-center justify-center transition-all shrink-0 shadow-2xl active:scale-95 group z-20"
+                className="hidden sm:flex w-12 h-12 md:w-14 md:h-14 rounded-full bg-slate-950/80 border border-slate-800 hover:border-cyan-accent hover:bg-cyan-accent hover:text-slate-950 text-white items-center justify-center transition-all shrink-0 shadow-2xl active:scale-95 group z-20"
                 title="Imagen anterior (Flecha izquierda)"
               >
-                <ChevronLeft className="w-5 h-5 sm:w-7 sm:h-7 group-hover:-translate-x-0.5 transition-transform" />
+                <ChevronLeft className="w-6 h-6 md:w-7 md:h-7 group-hover:-translate-x-0.5 transition-transform" />
               </button>
 
-              {/* Image Container: Full height available */}
-              <div className="relative flex-1 h-full w-full flex items-center justify-center overflow-hidden px-1">
+              {/* Image Container: Expands cleanly to fill available stage */}
+              <div className="relative flex-1 h-full w-full flex items-center justify-center overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={filteredGallery[activeLightboxIndex].id}
+                    key={activeItem.id}
                     initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.2 }}
-                    className="relative h-full w-full flex items-center justify-center"
+                    transition={{ duration: 0.18 }}
+                    className="relative flex items-center justify-center rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.95)] border border-slate-800/80 bg-slate-950/40"
+                    style={getLightboxFrameStyle(activeItem)}
                   >
-                    <Image
-                      src={filteredGallery[activeLightboxIndex].src}
-                      alt={filteredGallery[activeLightboxIndex].title}
-                      width={1600}
-                      height={1200}
-                      className="max-h-[74vh] sm:max-h-[80vh] md:max-h-[83vh] w-auto max-w-full object-contain rounded-xl sm:rounded-2xl shadow-[0_25px_70px_rgba(0,0,0,0.95)] border border-slate-800/80"
-                      priority
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeItem.src}
+                      alt={activeItem.title}
+                      className="w-full h-full object-contain block"
                     />
                   </motion.div>
                 </AnimatePresence>
               </div>
 
-              {/* Next Button */}
+              {/* Next Button (desktop/tablet) */}
               <button
                 onClick={handleNextImage}
-                className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-slate-950/80 border border-slate-800 hover:border-cyan-accent hover:bg-cyan-accent hover:text-slate-950 text-white flex items-center justify-center transition-all shrink-0 shadow-2xl active:scale-95 group z-20"
+                className="hidden sm:flex w-12 h-12 md:w-14 md:h-14 rounded-full bg-slate-950/80 border border-slate-800 hover:border-cyan-accent hover:bg-cyan-accent hover:text-slate-950 text-white items-center justify-center transition-all shrink-0 shadow-2xl active:scale-95 group z-20"
                 title="Imagen siguiente (Flecha derecha)"
               >
-                <ChevronRight className="w-5 h-5 sm:w-7 sm:h-7 group-hover:translate-x-0.5 transition-transform" />
+                <ChevronRight className="w-6 h-6 md:w-7 md:h-7 group-hover:translate-x-0.5 transition-transform" />
               </button>
             </div>
 
             {/* Bottom Caption Bar: Compact & without 'Abrir original' button */}
             <div
-              className="w-full max-w-3xl mx-auto bg-[#081226]/95 border border-[#142a59] rounded-2xl p-3 sm:p-4 shadow-2xl backdrop-blur-xl relative z-20"
+              className="w-full max-w-3xl mx-auto bg-[#081226]/95 border border-[#142a59] rounded-2xl p-3 sm:p-4 shadow-2xl backdrop-blur-xl relative z-20 shrink-0"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-accent bg-cyan-accent/10 px-2 py-0.5 rounded-full border border-cyan-accent/20">
-                      {filteredGallery[activeLightboxIndex].tag}
+                      {activeItem.tag}
                     </span>
                     <span className="text-xs text-slate-400 font-semibold">
-                      {filteredGallery[activeLightboxIndex].category}
+                      {activeItem.category}
                     </span>
                   </div>
                   <h4 className="text-sm sm:text-base font-bold text-white font-display">
-                    {filteredGallery[activeLightboxIndex].title}
+                    {activeItem.title}
                   </h4>
                   <p className="text-xs text-slate-300 leading-relaxed max-w-2xl line-clamp-1 sm:line-clamp-2">
-                    {filteredGallery[activeLightboxIndex].description}
+                    {activeItem.description}
                   </p>
                 </div>
 
@@ -518,13 +597,13 @@ export function PortfolioGallery({
                 <div className="flex sm:hidden items-center gap-2 w-full pt-1">
                   <button
                     onClick={handlePrevImage}
-                    className="flex-1 py-1.5 px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-200 active:scale-95 flex items-center justify-center gap-1"
+                    className="flex-1 py-2 px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-200 active:scale-95 flex items-center justify-center gap-1"
                   >
                     <ChevronLeft className="w-4 h-4" /> Anterior
                   </button>
                   <button
                     onClick={handleNextImage}
-                    className="flex-1 py-1.5 px-3 rounded-xl bg-cyan-accent text-slate-950 text-xs font-bold active:scale-95 flex items-center justify-center gap-1 shadow-sm"
+                    className="flex-1 py-2 px-3 rounded-xl bg-cyan-accent text-slate-950 text-xs font-bold active:scale-95 flex items-center justify-center gap-1 shadow-sm"
                   >
                     Siguiente <ChevronRight className="w-4 h-4" />
                   </button>

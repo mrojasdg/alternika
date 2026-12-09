@@ -15,6 +15,12 @@ const CLIENT_LOGOS: ClientLogo[] = [
     sizeClass: "h-9 sm:h-11 md:h-12",
   },
   {
+    name: "FedEx",
+    src: "/img/clientes/Fedex-logo.png",
+    filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
+    sizeClass: "h-10 sm:h-12 md:h-14",
+  },
+  {
     name: "Walworth",
     src: "/img/clientes/logo_walworth.svg",
     filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
@@ -25,6 +31,12 @@ const CLIENT_LOGOS: ClientLogo[] = [
     src: "/img/clientes/GrupoFerbel.avif",
     filterClass: "grayscale brightness-150 opacity-85 group-hover:opacity-100",
     sizeClass: "h-10 sm:h-12 md:h-14",
+  },
+  {
+    name: "DLG Medic",
+    src: "/img/clientes/logotipo-dlgmedic-sitioweb-280px.webp",
+    filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
+    sizeClass: "h-8 sm:h-10 md:h-11",
   },
   {
     name: "Arly",
