@@ -173,16 +173,6 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     height: 600
   },
   {
-    id: "anuncio-revista",
-    src: "/portafolio/Anuncio-Revista.webp",
-    title: "Diseño de Anuncio de Revista",
-    category: "Editorial",
-    tag: "Publicidad Impresa",
-    description: "Pauta publicitaria a página completa para revista especializada con composición tipográfica de impacto.",
-    width: 510,
-    height: 660
-  },
-  {
     id: "diseno-gafetes",
     src: "/portafolio/Diseno-Gafetes.webp",
     title: "Diseño de Gafetes y Acreditaciones",
@@ -191,16 +181,6 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     description: "Credenciales corporativas con código de seguridad y diseño normativo para personal de eventos.",
     width: 750,
     height: 546
-  },
-  {
-    id: "diseno-banner-web",
-    src: "/portafolio/Diseno-Banner-Web.webp",
-    title: "Diseño de Banner Web Comercial",
-    category: "Digital",
-    tag: "Diseño Web",
-    description: "Creatividades digitales optimizadas para campañas de display, portales web y e-commerce.",
-    width: 1200,
-    height: 350
   },
   {
     id: "redes-sociales1",
@@ -243,16 +223,6 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     height: 720
   },
   {
-    id: "diseno-stand",
-    src: "/portafolio/Diseno-Stand.webp",
-    title: "Diseño de Stand para Expo I",
-    category: "Espacios & BTL",
-    tag: "Diseño de Stand",
-    description: "Propuesta arquitectónica y gráfica de stand para ferias industriales y convenciones comerciales.",
-    width: 659,
-    height: 462
-  },
-  {
     id: "diseno-valla",
     src: "/portafolio/Diseno-Valla.webp",
     title: "Diseño de Valla Publicitaria I",
@@ -287,7 +257,6 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
 const CATEGORIES = [
   "Todos",
   "Branding",
-  "Digital",
   "Social Media",
   "Modelado 3D",
   "Espacios & BTL",
