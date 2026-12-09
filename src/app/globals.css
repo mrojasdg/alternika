@@ -120,7 +120,7 @@ h1, h2, h3, h4, .font-display {
 .animate-clients-marquee {
   display: flex;
   width: max-content;
-  animation: clients-marquee 52s linear infinite;
+  animation: clients-marquee 64s linear infinite;
 }
 
 .animate-clients-marquee:hover {

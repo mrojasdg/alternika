@@ -21,6 +21,18 @@ const CLIENT_LOGOS: ClientLogo[] = [
     sizeClass: "h-10 sm:h-12 md:h-14",
   },
   {
+    name: "Telcel",
+    src: "/img/clientes/Telcel_logo.svg.webp",
+    filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
+    sizeClass: "h-7 sm:h-8 md:h-9",
+  },
+  {
+    name: "Corona Extra",
+    src: "/img/clientes/corona-extra-1-logo-png-transparent.png",
+    filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
+    sizeClass: "h-14 sm:h-16 md:h-20",
+  },
+  {
     name: "Walworth",
     src: "/img/clientes/logo_walworth.svg",
     filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
