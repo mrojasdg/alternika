@@ -23,6 +23,26 @@ export interface PortfolioItem {
 
 export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   {
+    id: "activacion-btl-nike",
+    src: "/portafolio/Activacion-BTL-Nike.webp",
+    title: "Activación BTL Nike Running",
+    category: "Espacios & BTL",
+    tag: "Activación BTL",
+    description: "Diseño de pasillo interactivo de velocidad y gráfica de gran formato para activación deportiva Nike Running.",
+    width: 1000,
+    height: 563
+  },
+  {
+    id: "branding-hospital-del-angel",
+    src: "/portafolio/Branding-Hospital-del-Angel.webp",
+    title: "Identidad & Aplicaciones Hospital del Ángel",
+    category: "Branding",
+    tag: "Identidad Corporativa",
+    description: "Diseño de logotipo, señalética tridimensional en recepción y papelería institucional para Hospital del Ángel.",
+    width: 1024,
+    height: 576
+  },
+  {
     id: "stand-baker-mckenzie",
     src: "/portafolio/Stand-Baker-McKenzie.webp",
     title: "Diseño de Stand Baker McKenzie",
@@ -195,12 +215,12 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   {
     id: "diseno-gafetes",
     src: "/portafolio/Diseno-Gafetes.webp",
-    title: "Diseño de Gafetes y Acreditaciones",
+    title: "Bías · Diseño de Gafete Institucional",
     category: "Editorial",
     tag: "Identidad Institucional",
-    description: "Credenciales corporativas con código de seguridad y diseño normativo para personal de eventos.",
-    width: 750,
-    height: 546
+    description: "Credenciales corporativas con código de seguridad y diseño normativo para personal de Bías.",
+    width: 900,
+    height: 675
   },
   {
     id: "redes-sociales1",

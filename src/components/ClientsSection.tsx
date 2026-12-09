@@ -15,6 +15,12 @@ const CLIENT_LOGOS: ClientLogo[] = [
     sizeClass: "h-7 sm:h-10 md:h-11",
   },
   {
+    name: "Nike",
+    src: "/img/clientes/nike-logo.svg",
+    filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
+    sizeClass: "h-7 sm:h-9 md:h-10",
+  },
+  {
     name: "Ray-Ban",
     src: "/img/clientes/ray-ban-logo-png_seeklogo-116048.png",
     filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
@@ -55,6 +61,12 @@ const CLIENT_LOGOS: ClientLogo[] = [
     src: "/img/clientes/logotipo-dlgmedic-sitioweb-280px.webp",
     filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
     sizeClass: "h-7 sm:h-9 md:h-10",
+  },
+  {
+    name: "Hospital del Ángel",
+    src: "/img/clientes/Hospital-del-Angel.png",
+    filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
+    sizeClass: "h-8 sm:h-10 md:h-12",
   },
   {
     name: "IDECCO",
