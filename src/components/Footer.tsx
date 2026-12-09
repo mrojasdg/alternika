@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Instagram, Linkedin, Facebook, Mail, Globe } from "lucide-react";
+import { Instagram, Mail, Globe } from "lucide-react";
 
 export function Footer() {
   const pathname = usePathname();
@@ -31,9 +31,11 @@ export function Footer() {
   ];
 
   const socialLinks = [
-    { name: "LinkedIn", icon: Linkedin, href: "#" },
-    { name: "Facebook", icon: Facebook, href: "#" },
-    { name: "Instagram", icon: Instagram, href: "#" },
+    {
+      name: "Instagram",
+      icon: Instagram,
+      href: "https://www.instagram.com/alternika_mx/",
+    },
   ];
 
   return (
