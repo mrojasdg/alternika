@@ -23,6 +23,26 @@ export interface PortfolioItem {
 
 export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   {
+    id: "stand-baker-mckenzie",
+    src: "/portafolio/Stand-Baker-McKenzie.webp",
+    title: "Diseño de Stand Baker McKenzie",
+    category: "Espacios & BTL",
+    tag: "Diseño de Stand",
+    description: "Diseño arquitectónico, iluminación LED y señalética corporativa para stand de exposición de Baker McKenzie.",
+    width: 1024,
+    height: 768
+  },
+  {
+    id: "branding-tarjetas-viamedia",
+    src: "/portafolio/Branding-Tarjetas-ViaMedia.webp",
+    title: "Identidad & Tarjetas Corporativas VIA media",
+    category: "Branding",
+    tag: "Papelería Corporativa",
+    description: "Diseño de tarjetas de presentación premium sobre papel negro texturizado con detalles geométricos en relieve para VIA media.",
+    width: 1024,
+    height: 768
+  },
+  {
     id: "stand-imbera-abastur",
     src: "/portafolio/Stand-Imbera-Abastur.webp",
     title: "Diseño de Stand Imbera · Abastur",
@@ -275,13 +295,24 @@ export function PortfolioGallery({
   badge = "Portafolio Gráfico",
   showSectionHeader = true
 }: PortfolioGalleryProps) {
+  const [galleryItems, setGalleryItems] = useState<PortfolioItem[]>(PORTFOLIO_GALLERY);
   const [selectedCategory, setSelectedCategory] = useState("Todos");
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
+  // Randomize portfolio order on every page load / reload (client-side to avoid hydration mismatch)
+  useEffect(() => {
+    const shuffled = [...PORTFOLIO_GALLERY];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    setGalleryItems(shuffled);
+  }, []);
+
   const filteredGallery = selectedCategory === "Todos"
-    ? PORTFOLIO_GALLERY
-    : PORTFOLIO_GALLERY.filter((item) => item.category === selectedCategory);
+    ? galleryItems
+    : galleryItems.filter((item) => item.category === selectedCategory);
 
   const handleNextImage = () => {
     if (activeLightboxIndex !== null && filteredGallery.length > 0) {
