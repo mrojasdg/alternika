@@ -107,3 +107,22 @@ h1, h2, h3, h4, .font-display {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes clients-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-clients-marquee {
+  display: flex;
+  width: max-content;
+  animation: clients-marquee 28s linear infinite;
+}
+
+.animate-clients-marquee:hover {
+  animation-play-state: paused;
+}

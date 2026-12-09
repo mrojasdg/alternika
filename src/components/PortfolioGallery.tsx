@@ -21,6 +21,54 @@ export interface PortfolioItem {
 
 export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   {
+    id: "branding-papeleria-idecco",
+    src: "/portafolio/Branding-Papeleria-IDECCO.jpg",
+    title: "Identidad Corporativa & Papelería IDECCO",
+    category: "Branding",
+    tag: "Identidad Corporativa",
+    description: "Desarrollo de marca, tarjetas de presentación, libretas y papelería institucional para IDECCO."
+  },
+  {
+    id: "catalogo-ferbel-vehiculos",
+    src: "/portafolio/Catalogo-Ferbel-Vehiculos.jpg",
+    title: "Catálogo Ferbel Vehículos Especializados",
+    category: "Editorial",
+    tag: "Diseño Editorial",
+    description: "Maquetación y diseño de catálogo corporativo para vehículos especializados, ambulancias y blindaje Ferbel."
+  },
+  {
+    id: "branding-floral-design",
+    src: "/portafolio/Branding-Floral-Design.jpg",
+    title: "Identidad & Logotipo Floral Design",
+    category: "Branding",
+    tag: "Logotipo & Aplicaciones",
+    description: "Diseño de logotipo orgánico y etiquetas artesanales sobre papel texturizado para marca floral."
+  },
+  {
+    id: "stand-rayban-neverhide",
+    src: "/portafolio/Stand-RayBan-NeverHide.jpg",
+    title: "Stand BTL Ray-Ban Never Hide",
+    category: "Espacios & BTL",
+    tag: "Activación BTL & Stand",
+    description: "Diseño y producción de módulo promocional en centro comercial con exhibidores y cabina DJ para Ray-Ban."
+  },
+  {
+    id: "rotulacion-unidad-movil-salud",
+    src: "/portafolio/Rotulacion-Unidad-Movil-Salud.jpg",
+    title: "Rotulación Unidad Móvil Mastográfica",
+    category: "Publicidad",
+    tag: "Rotulación Vehicular",
+    description: "Diseño gráfico y rotulación integral de gran formato para unidad médica móvil de atención mastográfica."
+  },
+  {
+    id: "valla-telcel-samsung-f300",
+    src: "/portafolio/Valla-Telcel-Samsung-F300.jpg",
+    title: "Valla Exterior Telcel · Samsung F300 Hot",
+    category: "Espacios & BTL",
+    tag: "Publicidad Exterior (OOH)",
+    description: "Diseño de campaña exterior en valla publicitaria de gran formato para Telcel y Samsung Mobile."
+  },
+  {
     id: "branding-1",
     src: "/portafolio/branding-1.jpg",
     title: "Identidad Corporativa & Manual de Marca",
