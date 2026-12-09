@@ -22,7 +22,7 @@ export interface PortfolioItem {
 export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   {
     id: "branding-papeleria-idecco",
-    src: "/portafolio/Branding-Papeleria-IDECCO.jpg",
+    src: "/portafolio/Branding-Papeleria-IDECCO.webp",
     title: "Identidad Corporativa & Papelería IDECCO",
     category: "Branding",
     tag: "Identidad Corporativa",
@@ -30,7 +30,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "catalogo-ferbel-vehiculos",
-    src: "/portafolio/Catalogo-Ferbel-Vehiculos.jpg",
+    src: "/portafolio/Catalogo-Ferbel-Vehiculos.webp",
     title: "Catálogo Ferbel Vehículos Especializados",
     category: "Editorial",
     tag: "Diseño Editorial",
@@ -38,7 +38,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "branding-floral-design",
-    src: "/portafolio/Branding-Floral-Design.jpg",
+    src: "/portafolio/Branding-Floral-Design.webp",
     title: "Identidad & Logotipo Floral Design",
     category: "Branding",
     tag: "Logotipo & Aplicaciones",
@@ -46,7 +46,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "stand-corona-extra",
-    src: "/portafolio/Stand-Corona-Extra.jpg",
+    src: "/portafolio/Stand-Corona-Extra.webp",
     title: "Stand Experiencial & Lounge Corona Extra",
     category: "Espacios & BTL",
     tag: "Activación BTL & Stand",
@@ -54,7 +54,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "stand-rayban-neverhide",
-    src: "/portafolio/Stand-RayBan-NeverHide.jpg",
+    src: "/portafolio/Stand-RayBan-NeverHide.webp",
     title: "Stand BTL Ray-Ban Never Hide",
     category: "Espacios & BTL",
     tag: "Activación BTL & Stand",
@@ -62,7 +62,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "rotulacion-unidad-movil-salud",
-    src: "/portafolio/Rotulacion-Unidad-Movil-Salud.jpg",
+    src: "/portafolio/Rotulacion-Unidad-Movil-Salud.webp",
     title: "Rotulación Unidad Móvil Mastográfica",
     category: "Publicidad",
     tag: "Rotulación Vehicular",
@@ -70,7 +70,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "valla-telcel-samsung-f300",
-    src: "/portafolio/Valla-Telcel-Samsung-F300.jpg",
+    src: "/portafolio/Valla-Telcel-Samsung-F300.webp",
     title: "Valla Exterior Telcel · Samsung F300 Hot",
     category: "Espacios & BTL",
     tag: "Publicidad Exterior (OOH)",
@@ -78,7 +78,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "branding-1",
-    src: "/portafolio/branding-1.jpg",
+    src: "/portafolio/branding-1.webp",
     title: "Identidad Corporativa & Manual de Marca",
     category: "Branding",
     tag: "Manual Normativo",
@@ -86,7 +86,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "branding-2",
-    src: "/portafolio/Branding-2.jpg",
+    src: "/portafolio/Branding-2.webp",
     title: "Sistema de Identidad & Papelería",
     category: "Branding",
     tag: "Papelería Corporativa",
@@ -94,7 +94,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "branding-3",
-    src: "/portafolio/Branding-3.png",
+    src: "/portafolio/Branding-3.webp",
     title: "Arquitectura de Marca & Logotipo",
     category: "Branding",
     tag: "Identidad Visual",
@@ -102,7 +102,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "logo-yogurthyfrutas",
-    src: "/portafolio/Logo-Yogurthyfrutas.jpg",
+    src: "/portafolio/Logo-Yogurthyfrutas.webp",
     title: "Diseño de Logotipo Yogurt & Frutas",
     category: "Branding",
     tag: "Identidad de Marca",
@@ -110,7 +110,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-catalogos",
-    src: "/portafolio/Diseno-Catalogos.jpg",
+    src: "/portafolio/Diseno-Catalogos.webp",
     title: "Diseño de Catálogo Industrial",
     category: "Editorial",
     tag: "Diseño Editorial",
@@ -118,7 +118,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "anuncio-revista",
-    src: "/portafolio/Anuncio-Revista.jpg",
+    src: "/portafolio/Anuncio-Revista.webp",
     title: "Diseño de Anuncio de Revista",
     category: "Editorial",
     tag: "Publicidad Impresa",
@@ -126,7 +126,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-gafetes",
-    src: "/portafolio/Diseno-Gafetes.jpg",
+    src: "/portafolio/Diseno-Gafetes.webp",
     title: "Diseño de Gafetes y Acreditaciones",
     category: "Editorial",
     tag: "Identidad Institucional",
@@ -134,7 +134,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-banner-web",
-    src: "/portafolio/Diseno-Banner-Web.jpg",
+    src: "/portafolio/Diseno-Banner-Web.webp",
     title: "Diseño de Banner Web Comercial",
     category: "Digital",
     tag: "Diseño Web",
@@ -142,7 +142,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "redes-sociales1",
-    src: "/portafolio/redes-sociales1.png",
+    src: "/portafolio/redes-sociales1.webp",
     title: "Campaña Estratégica en Redes Sociales I",
     category: "Social Media",
     tag: "Social Media",
@@ -150,7 +150,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "redes-sociales2-jpg",
-    src: "/portafolio/Redes-sociales2.jpg",
+    src: "/portafolio/Redes-sociales2.webp",
     title: "Campaña Estratégica en Redes Sociales II",
     category: "Social Media",
     tag: "Social Media",
@@ -158,7 +158,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "redes-sociales-3",
-    src: "/portafolio/redes-sociales-3.png",
+    src: "/portafolio/redes-sociales-3.webp",
     title: "Campaña Estratégica en Redes Sociales IV",
     category: "Social Media",
     tag: "Social Media",
@@ -166,7 +166,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-grafico-1",
-    src: "/portafolio/Diseno-grafico-1.jpg",
+    src: "/portafolio/Diseno-grafico-1.webp",
     title: "Diseño Gráfico & Composición Publicitaria",
     category: "Publicidad",
     tag: "Composición Gráfica",
@@ -174,7 +174,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-stand",
-    src: "/portafolio/Diseno-Stand.jpg",
+    src: "/portafolio/Diseno-Stand.webp",
     title: "Diseño de Stand para Expo I",
     category: "Espacios & BTL",
     tag: "Diseño de Stand",
@@ -182,7 +182,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-stand-2",
-    src: "/portafolio/Diseno-Stand-2.jpg",
+    src: "/portafolio/Diseno-Stand-2.webp",
     title: "Diseño de Stand para Expo II",
     category: "Espacios & BTL",
     tag: "Diseño de Stand",
@@ -190,7 +190,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-valla",
-    src: "/portafolio/Diseno-Valla.jpg",
+    src: "/portafolio/Diseno-Valla.webp",
     title: "Diseño de Valla Publicitaria I",
     category: "Espacios & BTL",
     tag: "Publicidad Exterior (OOH)",
@@ -198,7 +198,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-valla-2",
-    src: "/portafolio/Diseno-valla-2.jpg",
+    src: "/portafolio/Diseno-valla-2.webp",
     title: "Diseño de Valla Publicitaria II",
     category: "Espacios & BTL",
     tag: "Publicidad Exterior (OOH)",
@@ -206,7 +206,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "diseno-y-modelado-3d",
-    src: "/portafolio/Diseno-y-modelado-3d.jpg",
+    src: "/portafolio/Diseno-y-modelado-3d.webp",
     title: "Diseño & Modelado 3D de Producto",
     category: "Modelado 3D",
     tag: "Modelado 3D",
@@ -214,7 +214,7 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   },
   {
     id: "modelado3d-1",
-    src: "/portafolio/Modelado3D-1.png",
+    src: "/portafolio/Modelado3D-1.webp",
     title: "Render Industrial & Simulación 3D",
     category: "Modelado 3D",
     tag: "Render Fotorrealista",
