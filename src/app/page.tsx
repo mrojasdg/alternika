@@ -27,27 +27,27 @@ export default function Home() {
         <div className="absolute top-1/4 -right-20 sm:-right-32 w-[320px] sm:w-[500px] h-[300px] sm:h-[400px] bg-cyan-accent/15 rounded-full blur-[90px] sm:blur-[120px] pointer-events-none -rotate-45" />
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[340px] sm:w-[800px] h-[340px] sm:h-[500px] bg-[radial-gradient(circle_at_center,rgba(0,180,255,0.18)_0%,rgba(4,8,20,0)_70%)] pointer-events-none blur-2xl" />
 
-        {/* Top Logo - Much bigger on desktop */}
-        <div className="relative z-10 w-full flex justify-center pt-2 sm:pt-4">
+        {/* Top Logo - Much bigger on mobile & desktop */}
+        <div className="relative z-10 w-full flex justify-center pt-12 sm:pt-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center justify-center p-2"
+            className="inline-flex items-center justify-center px-4 py-2 sm:p-2"
           >
             <Image
               src="/img/Alternika_logo.svg"
               alt="Alternika Logo"
               width={650}
               height={220}
-              className="h-24 sm:h-28 md:h-36 lg:h-48 xl:h-56 w-auto max-w-[92vw] object-contain drop-shadow-[0_0_45px_rgba(0,240,255,0.35)]"
+              className="h-44 sm:h-28 md:h-36 lg:h-48 xl:h-56 w-auto max-w-[88vw] sm:max-w-[92vw] object-contain drop-shadow-[0_0_45px_rgba(0,240,255,0.35)]"
               priority
             />
           </motion.div>
         </div>
 
         {/* Main Hero Center Content Container */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10 w-full flex flex-col items-center justify-center my-auto py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10 w-full flex flex-col items-center justify-center my-auto py-4 sm:py-6">
           
           {/* Centered Headline */}
           <div className="mb-6 w-full flex flex-col items-center justify-center text-center">
