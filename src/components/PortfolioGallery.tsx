@@ -139,8 +139,8 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     category: "Espacios & BTL",
     tag: "Publicidad Exterior (OOH)",
     description: "Diseño de campaña exterior en valla publicitaria de gran formato para Telcel y Samsung Mobile.",
-    width: 640,
-    height: 480
+    width: 1000,
+    height: 750
   },
   {
     id: "branding-1",
@@ -245,12 +245,12 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
   {
     id: "diseno-valla",
     src: "/portafolio/Diseno-Valla.webp",
-    title: "Diseño de Valla Publicitaria I",
+    title: "Valla Publicitaria Festen · Teatro Helénico",
     category: "Espacios & BTL",
     tag: "Publicidad Exterior (OOH)",
-    description: "Cartelera espectacular de gran formato con mensaje comercial conciso y máxima legibilidad.",
-    width: 527,
-    height: 327
+    description: "Cartelera espectacular de gran formato con dirección de arte y máxima legibilidad para Teatro Helénico.",
+    width: 1024,
+    height: 635
   },
   {
     id: "diseno-y-modelado-3d",
