@@ -18,7 +18,7 @@ const CLIENT_LOGOS: ClientLogo[] = [
     name: "Nike",
     src: "/img/clientes/nike-logo.svg",
     filterClass: "brightness-0 invert opacity-85 group-hover:opacity-100",
-    sizeClass: "h-7 sm:h-9 md:h-10",
+    sizeClass: "h-5 sm:h-6 md:h-7",
   },
   {
     name: "Ray-Ban",
