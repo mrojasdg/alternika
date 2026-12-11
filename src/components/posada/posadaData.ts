@@ -57,6 +57,7 @@ export interface PosadaGameItem {
   status: "ready" | "coming_soon";
   accent: string;
   emoji: string;
+  href?: string;
 }
 
 export const POSADA_GAMES: PosadaGameItem[] = [
@@ -87,11 +88,12 @@ export const POSADA_GAMES: PosadaGameItem[] = [
     title: "Navidad Pineda Awards",
     shortTitle: "Navidad Pineda Awards",
     description:
-      "Premiación especial de la familia Pineda con categorías, nominados y ganadores.",
-    badge: "Próximamente",
-    status: "coming_soon",
+      "Gala oficial 2026 con 10 categorías especiales y ceremonia interactiva en pantalla.",
+    badge: "Disponible",
+    status: "ready",
     accent: "from-amber-300 to-yellow-500",
     emoji: "🏆",
+    href: "/posada/premios",
   },
 ];
 

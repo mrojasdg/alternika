@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Volume2,
   VolumeX,
@@ -158,17 +159,28 @@ export default function PosadaPage() {
             </span>
             {POSADA_GAMES.map((game) => {
               const isSelected = activeGameId === game.id;
+              const pillClasses = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shrink-0 border ${
+                isSelected
+                  ? "bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 border-amber-200"
+                  : game.status === "ready"
+                  ? "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400/50 hover:text-white"
+                  : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white"
+              }`;
+
+              if (game.href) {
+                return (
+                  <Link key={game.id} href={game.href} className={pillClasses}>
+                    <span>{game.emoji}</span>
+                    <span>{game.shortTitle}</span>
+                  </Link>
+                );
+              }
+
               return (
                 <button
                   key={game.id}
                   onClick={() => setActiveGameId(game.id)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shrink-0 border ${
-                    isSelected
-                      ? "bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 border-amber-200"
-                      : game.status === "ready"
-                      ? "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400/50 hover:text-white"
-                      : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white"
-                  }`}
+                  className={pillClasses}
                 >
                   <span>{game.emoji}</span>
                   <span>{game.shortTitle}</span>
@@ -263,19 +275,13 @@ export default function PosadaPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {POSADA_GAMES.map((game) => {
                 const isSelected = activeGameId === game.id;
-                return (
-                  <button
-                    key={game.id}
-                    onClick={() => {
-                      setActiveGameId(game.id);
-                      setShowGamesDrawer(false);
-                    }}
-                    className={`text-left p-4 rounded-2xl border transition-colors ${
-                      isSelected
-                        ? "bg-amber-400/15 border-amber-400/60"
-                        : "bg-slate-900/80 border-slate-800 hover:border-amber-400/40 hover:bg-slate-900"
-                    }`}
-                  >
+                const cardClasses = `text-left p-4 rounded-2xl border transition-colors block ${
+                  isSelected
+                    ? "bg-amber-400/15 border-amber-400/60"
+                    : "bg-slate-900/80 border-slate-800 hover:border-amber-400/40 hover:bg-slate-900"
+                }`;
+                const cardInner = (
+                  <>
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="w-11 h-11 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-2xl">
                         {game.emoji}
@@ -298,6 +304,32 @@ export default function PosadaPage() {
                         {game.description}
                       </p>
                     )}
+                  </>
+                );
+
+                if (game.href) {
+                  return (
+                    <Link
+                      key={game.id}
+                      href={game.href}
+                      onClick={() => setShowGamesDrawer(false)}
+                      className={cardClasses}
+                    >
+                      {cardInner}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <button
+                    key={game.id}
+                    onClick={() => {
+                      setActiveGameId(game.id);
+                      setShowGamesDrawer(false);
+                    }}
+                    className={cardClasses}
+                  >
+                    {cardInner}
                   </button>
                 );
               })}
