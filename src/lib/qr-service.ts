@@ -26,6 +26,7 @@ export async function getAllQRs(): Promise<DynamicQR[]> {
   const { data, error } = await supabase
     .from("dynamic_qrs")
     .select("*")
+    .not("code", "like", "AW26_%")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -33,11 +34,16 @@ export async function getAllQRs(): Promise<DynamicQR[]> {
     throw new Error(`Error Supabase: ${error.message}`);
   }
 
-  return (data || []).map(normalizeQR);
+  return (data || [])
+    .filter((row: any) => !String(row?.code || "").startsWith("AW26_"))
+    .map(normalizeQR);
 }
 
 export async function getQRByCode(code: string): Promise<DynamicQR | null> {
   const normalized = code.trim().toUpperCase();
+  if (normalized.startsWith("AW26_")) {
+    return null;
+  }
 
   const { data, error } = await supabase
     .from("dynamic_qrs")

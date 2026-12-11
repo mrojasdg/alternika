@@ -6,6 +6,39 @@ export interface AwardCategory {
   emoji: string;
 }
 
+export const AWARD_NOMINEES: string[] = [
+  "Luis Pineda",
+  "Lupita Cervantes",
+  "Lupita Pineda",
+  "Anilú Pineda",
+  "Auxilio Pineda",
+  "Raúl Pineda",
+  "Carlos Pineda",
+  "Charly Pineda",
+  "Liz Mora",
+  "Felipe Pineda",
+  "Chary Martínez",
+  "Harumi Pineda",
+  "Pollo",
+  "Rodrigo",
+  "Yuriko Pineda",
+  "Mau",
+  "Korei Pineda",
+  "Ángel Pineda",
+  "Jeni Reyes",
+  "Valeria",
+  "Aurelio",
+  "Chuy Pineda",
+  "Manuel León",
+  "Sandy León",
+  "Diego Velazco",
+  "Osvaldo",
+  "Manuelito",
+  "Natalia",
+  "Rafa",
+  "El güero",
+];
+
 export const AWARD_CATEGORIES: AwardCategory[] = [
   {
     id: "mas-fiestero",
@@ -88,3 +121,35 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     emoji: "🌅",
   },
 ];
+
+export const AWARD_CODE_PREFIX = "AW26_";
+
+export function getAwardVoteCode(
+  categoryId: string,
+  nomineeName: string
+): string | null {
+  const cat = AWARD_CATEGORIES.find((c) => c.id === categoryId);
+  const nomIdx = AWARD_NOMINEES.indexOf(nomineeName);
+  if (!cat || nomIdx === -1) return null;
+  const nomCode = String(nomIdx + 1).padStart(2, "0");
+  return `${AWARD_CODE_PREFIX}${cat.number}_${nomCode}`;
+}
+
+export function parseAwardVoteCode(code: string): {
+  categoryId: string;
+  nomineeName: string;
+} | null {
+  if (!code.startsWith(AWARD_CODE_PREFIX)) return null;
+  const parts = code.replace(AWARD_CODE_PREFIX, "").split("_");
+  if (parts.length !== 2) return null;
+  const [catNumber, nomNumStr] = parts;
+  const cat = AWARD_CATEGORIES.find((c) => c.number === catNumber);
+  const nomIdx = parseInt(nomNumStr, 10) - 1;
+  if (!cat || isNaN(nomIdx) || nomIdx < 0 || nomIdx >= AWARD_NOMINEES.length) {
+    return null;
+  }
+  return {
+    categoryId: cat.id,
+    nomineeName: AWARD_NOMINEES[nomIdx],
+  };
+}
