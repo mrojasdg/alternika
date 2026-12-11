@@ -572,7 +572,7 @@ export default function PosadaPremiosPage() {
               </h1>
 
               <p className="text-xs sm:text-sm text-amber-100/80 max-w-sm mx-auto mt-5 leading-relaxed">
-                Elige a tus favoritos en las 10 categorías. Puedes votar las
+                Elige a tus favoritos en las 9 categorías. Puedes votar las
                 veces que quieras.
               </p>
 

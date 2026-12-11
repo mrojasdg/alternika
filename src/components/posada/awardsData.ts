@@ -114,17 +114,8 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     image: "/img/posada/awards/08-chisme.webp",
   },
   {
-    id: "mas-soltero",
-    number: "09",
-    title: "El/La más solter@ del 2026",
-    tagline:
-      "Libre, cotizad@ y disfrutando al máximo la soltería sin rendir cuentas a nadie.",
-    emoji: "✨",
-    image: "/img/posada/awards/09-soltero.webp",
-  },
-  {
     id: "mas-madrugador",
-    number: "10",
+    number: "09",
     title: "El/La más madrugador del 2026",
     tagline:
       "Cuando la fiesta apenas termina, ya está despierto, fresco y con café en mano.",

@@ -88,7 +88,7 @@ export const POSADA_GAMES: PosadaGameItem[] = [
     title: "Navidad Pineda Awards",
     shortTitle: "Navidad Pineda Awards",
     description:
-      "Gala oficial 2026 con 10 categorías especiales y ceremonia interactiva en pantalla.",
+      "Gala oficial 2026 con 9 categorías especiales y ceremonia interactiva en pantalla.",
     badge: "Disponible",
     status: "ready",
     accent: "from-amber-300 to-yellow-500",
