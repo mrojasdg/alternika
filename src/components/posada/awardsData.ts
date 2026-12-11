@@ -38,6 +38,8 @@ export const AWARD_NOMINEES: string[] = [
   "Natalia",
   "Rafa",
   "El güero",
+  "Iván",
+  "Sandy Pineda",
 ];
 
 export const AWARD_CATEGORIES: AwardCategory[] = [

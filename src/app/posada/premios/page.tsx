@@ -665,7 +665,7 @@ export default function PosadaPremiosPage() {
                       <span>
                         {isGridOpen
                           ? "Ocultar nombres"
-                          : "Ver los 30 nombres para votar con 1 toque"}
+                          : `Ver los ${AWARD_NOMINEES.length} nombres para votar con 1 toque`}
                       </span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 text-amber-400 transition-transform ${
