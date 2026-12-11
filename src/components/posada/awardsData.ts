@@ -4,6 +4,7 @@ export interface AwardCategory {
   title: string;
   tagline: string;
   emoji: string;
+  image: string;
 }
 
 export const AWARD_NOMINEES: string[] = [
@@ -47,6 +48,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "El alma de la posada, el primero en encender el ambiente y el último en despedirse.",
     emoji: "🪩",
+    image: "/img/posada/awards/01-fiestero.webp",
   },
   {
     id: "mas-te-x-8",
@@ -55,6 +57,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Maestro oficial del brindis, las mezclas legendarias y la buena copa en cada reunión.",
     emoji: "🥂",
+    image: "/img/posada/awards/02-te-x-8.webp",
   },
   {
     id: "mas-fit",
@@ -63,6 +66,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Disciplina, entrenamiento y constancia de acero incluso frente a los tamales y el ponche.",
     emoji: "💪",
+    image: "/img/posada/awards/03-fit.webp",
   },
   {
     id: "desaparecido-del-ano",
@@ -71,6 +75,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Misterio familiar del año: pocos lo ven en el calendario, pero todos lo celebran cuando llega.",
     emoji: "👻",
+    image: "/img/posada/awards/04-desaparecido.webp",
   },
   {
     id: "chef-estrella",
@@ -79,6 +84,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Sazón indiscutible, platillos memorables y la persona a la que siempre le piden repetir.",
     emoji: "👨‍🍳",
+    image: "/img/posada/awards/05-chef-estrella.webp",
   },
   {
     id: "mas-dramatico",
@@ -87,6 +93,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Actuación digna de estatuilla dorada en cada historia, anécdota o reacción familiar.",
     emoji: "🎭",
+    image: "/img/posada/awards/06-dramatico.webp",
   },
   {
     id: "mas-grinch",
@@ -95,6 +102,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Se resiste a los villancicos y las fotos grupales, pero en el fondo ama la posada.",
     emoji: "🎄",
+    image: "/img/posada/awards/07-grinch.webp",
   },
   {
     id: "paty-chapoy-pedrito-sola",
@@ -103,6 +111,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Siempre con la exclusiva del día, el chisme en vivo y el comentario más esperado.",
     emoji: "🎙️",
+    image: "/img/posada/awards/08-chisme.webp",
   },
   {
     id: "mas-soltero",
@@ -111,6 +120,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Libre, cotizad@ y disfrutando al máximo la soltería sin rendir cuentas a nadie.",
     emoji: "✨",
+    image: "/img/posada/awards/09-soltero.webp",
   },
   {
     id: "mas-madrugador",
@@ -119,6 +129,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
     tagline:
       "Cuando la fiesta apenas termina, ya está despierto, fresco y con café en mano.",
     emoji: "🌅",
+    image: "/img/posada/awards/10-madrugador.webp",
   },
 ];
 

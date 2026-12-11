@@ -5,11 +5,8 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Trophy,
-  Sparkles,
   Volume2,
   VolumeX,
-  Maximize2,
-  Minimize2,
   ChevronLeft,
   ChevronRight,
   X,
@@ -18,21 +15,16 @@ import {
   Copy,
   Check,
   RotateCcw,
-  Crown,
   ChevronDown,
-  Vote,
   RefreshCw,
-  Users,
   Eye,
   EyeOff,
   MailOpen,
-  Medal,
   Tv,
 } from "lucide-react";
 import {
   AWARD_CATEGORIES,
   AWARD_NOMINEES,
-  AwardCategory,
 } from "@/components/posada/awardsData";
 import { ConfettiOverlay } from "@/components/posada/FestiveEffects";
 import { playTickSound, playWinFanfare } from "@/components/posada/posadaSounds";
@@ -58,12 +50,15 @@ interface AwardsResultsPayload {
   categories: CategoryResult[];
 }
 
+const CATEGORY_IMAGE_MAP: Record<string, string> = Object.fromEntries(
+  AWARD_CATEGORIES.map((c) => [c.id, c.image])
+);
+
 export default function PosadaPremiosPage() {
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
 
-  // Per-category voting UI states
+  // Voting states
   const [selectedByCat, setSelectedByCat] = useState<Record<string, string>>(
     {}
   );
@@ -91,36 +86,13 @@ export default function PosadaPremiosPage() {
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [resettingVotes, setResettingVotes] = useState(false);
 
-  // Big-screen Event-Day Ceremony Mode (inside unlocked admin view)
+  // Ceremony Mode (Event Day)
   const [ceremonyIndex, setCeremonyIndex] = useState<number | null>(null);
   const [ceremonyRevealed, setCeremonyRevealed] = useState<
     Record<string, boolean>
   >({});
 
-  useEffect(() => {
-    const handleFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener("fullscreenchange", handleFsChange);
-    return () =>
-      document.removeEventListener("fullscreenchange", handleFsChange);
-  }, []);
-
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch {
-      // Ignore fullscreen API restrictions
-    }
-  };
-
-  // ============================================================
-  // PUBLIC VOTE SUBMISSION (UNLIMITED VOTES PER CATEGORY)
-  // ============================================================
+  // Public vote submission (unlimited votes)
   const castVote = async (categoryId: string, nomineeName: string) => {
     if (!nomineeName || submittingCat === categoryId) return;
 
@@ -132,7 +104,6 @@ export default function PosadaPremiosPage() {
         body: JSON.stringify({ categoryId, nomineeName }),
         cache: "no-store",
       });
-
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data?.error || "No se pudo registrar tu voto.");
@@ -146,9 +117,7 @@ export default function PosadaPremiosPage() {
         },
       }));
 
-      if (soundEnabled) {
-        playTickSound(0.16);
-      }
+      if (soundEnabled) playTickSound(0.15);
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Error al enviar tu voto.";
@@ -165,9 +134,7 @@ export default function PosadaPremiosPage() {
     }
   };
 
-  // ============================================================
-  // ADMIN RESULTS FETCH (PASSWORD PROTECTED: batmanabrira)
-  // ============================================================
+  // Admin results fetch
   const fetchResults = useCallback(async (pass: string) => {
     setLoadingResults(true);
     try {
@@ -208,6 +175,7 @@ export default function PosadaPremiosPage() {
       setShowPasswordModal(false);
       setPasswordInput("");
       setPasswordError(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setPasswordError(result.error || "Contraseña incorrecta");
     }
@@ -225,7 +193,7 @@ export default function PosadaPremiosPage() {
     if (
       typeof window !== "undefined" &&
       !window.confirm(
-        "¿Seguro que deseas BORRAR TODOS los votos acumulados y dejar la votación en 0?"
+        "¿Seguro que deseas borrar todos los votos y reiniciar la votación a 0?"
       )
     ) {
       return;
@@ -249,14 +217,14 @@ export default function PosadaPremiosPage() {
 
   const handleCopyTop3Summary = () => {
     if (!resultsData) return;
+    const medals = ["🥇", "🥈", "🥉"];
     const lines = [
-      `🏆 RESULTADOS NAVIDAD PINEDA AWARDS 2026 (${resultsData.totalVotes} votos) 🏆`,
+      `🏆 NAVIDAD PINEDA AWARDS 2026 (${resultsData.totalVotes} votos)`,
       "",
       ...resultsData.categories.map((cat) => {
         if (cat.top3.length === 0) {
           return `${cat.number}. ${cat.title}\n   Sin votos aún`;
         }
-        const medals = ["🥇", "🥈", "🥉"];
         const topLines = cat.top3
           .map(
             (r, i) =>
@@ -273,7 +241,7 @@ export default function PosadaPremiosPage() {
     setTimeout(() => setCopiedSummary(false), 2400);
   };
 
-  // Ceremony navigation
+  // Ceremony Mode navigation
   const activeCeremonyCat: CategoryResult | null =
     ceremonyIndex !== null && resultsData
       ? resultsData.categories[ceremonyIndex] || null
@@ -310,208 +278,34 @@ export default function PosadaPremiosPage() {
   const handleRevealCeremony = (catId: string) => {
     setCeremonyRevealed((prev) => ({ ...prev, [catId]: true }));
     setConfettiKey((k) => k + 1);
-    if (soundEnabled) {
-      playWinFanfare();
-    }
-  };
-
-  const renderCategoryCard = (category: AwardCategory) => {
-    const selectedName = selectedByCat[category.id] || "";
-    const isSubmitting = submittingCat === category.id;
-    const feedback = lastVoteFeedback[category.id];
-    const isGridOpen = expandedGridCat === category.id;
-
-    return (
-      <div
-        key={category.id}
-        className="rounded-[1.5rem] p-5 sm:p-6 border bg-gradient-to-br from-[#17110d] via-[#100b0a] to-[#0a0707] border-amber-500/25 hover:border-amber-400/50 shadow-[0_10px_28px_rgba(0,0,0,0.45)] relative overflow-hidden flex flex-col justify-between gap-4 transition-colors"
-      >
-        <div className="pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-amber-300/45 to-transparent" />
-
-        {/* Header: Number + Emoji + Title */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-mono font-black tracking-widest uppercase px-2.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300">
-              Categoría {category.number}
-            </span>
-
-            <div className="w-10 h-10 rounded-2xl bg-[#0b0706] border border-amber-400/30 flex items-center justify-center text-xl shrink-0">
-              {category.emoji}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg sm:text-xl font-black text-amber-50 font-display leading-snug">
-              {category.title}
-            </h3>
-            <p className="text-xs text-amber-100/60 mt-1 leading-relaxed">
-              {category.tagline}
-            </p>
-          </div>
-        </div>
-
-        {/* Fast Voting Controls */}
-        <div className="space-y-3 pt-2 border-t border-amber-500/15">
-          <div className="flex flex-col sm:flex-row gap-2">
-            <select
-              value={selectedName}
-              onChange={(e) =>
-                setSelectedByCat((prev) => ({
-                  ...prev,
-                  [category.id]: e.target.value,
-                }))
-              }
-              aria-label={`Elegir nominado para ${category.title}`}
-              className="flex-1 rounded-xl bg-[#0b0706] border border-amber-500/35 focus:border-amber-300 px-3.5 py-3 text-sm font-semibold text-amber-50 focus:outline-none"
-            >
-              <option value="">— Elige a un participante (30) —</option>
-              {AWARD_NOMINEES.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              disabled={!selectedName || isSubmitting}
-              onClick={() => castVote(category.id, selectedName)}
-              className="sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-stone-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-colors shrink-0"
-            >
-              <Vote className="w-4 h-4" />
-              <span>{isSubmitting ? "Enviando…" : "Votar"}</span>
-            </button>
-          </div>
-
-          {/* Toggle Quick Tap Grid of all 30 nominees */}
-          <button
-            type="button"
-            onClick={() =>
-              setExpandedGridCat(isGridOpen ? null : category.id)
-            }
-            className="w-full py-2 px-3 rounded-xl bg-[#120c09] hover:bg-[#1c130e] border border-amber-500/20 text-[11px] font-bold text-amber-200/80 flex items-center justify-between transition-colors"
-          >
-            <span className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-amber-400" />
-              <span>
-                {isGridOpen
-                  ? "Ocultar lista rápida de nombres"
-                  : "O toca aquí para votar con 1 clic en el nombre"}
-              </span>
-            </span>
-            <ChevronDown
-              className={`w-4 h-4 text-amber-300 transition-transform ${
-                isGridOpen ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-
-          {isGridOpen && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1 max-h-60 overflow-y-auto pr-0.5">
-              {AWARD_NOMINEES.map((name) => {
-                const isSelected = selectedName === name;
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={() => {
-                      setSelectedByCat((prev) => ({
-                        ...prev,
-                        [category.id]: name,
-                      }));
-                      castVote(category.id, name);
-                    }}
-                    className={`px-2.5 py-2 rounded-lg text-xs font-bold text-left truncate border transition-colors active:scale-95 ${
-                      isSelected
-                        ? "bg-amber-400/20 border-amber-400 text-amber-200"
-                        : "bg-[#0b0706] border-amber-500/20 hover:border-amber-400/60 text-amber-50/90 hover:text-white"
-                    }`}
-                  >
-                    {name}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Confirmation Feedback Banner */}
-          {feedback && (
-            <div
-              className={`rounded-xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 ${
-                feedback.error
-                  ? "bg-rose-950/70 border border-rose-500/40 text-rose-200"
-                  : "bg-emerald-950/60 border border-emerald-500/40 text-emerald-200"
-              }`}
-            >
-              {feedback.error ? (
-                <span>⚠️ {feedback.error}</span>
-              ) : (
-                <>
-                  <span className="font-semibold">
-                    ✅ ¡Voto guardado para{" "}
-                    <strong className="text-white">{feedback.name}</strong>!
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">
-                    +{feedback.count}{" "}
-                    {feedback.count === 1 ? "voto" : "votos"}
-                  </span>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    );
+    if (soundEnabled) playWinFanfare();
   };
 
   return (
-    <div
-      className="min-h-screen text-amber-50 relative overflow-x-hidden font-sans selection:bg-amber-400 selection:text-stone-950"
-      style={{
-        backgroundColor: "#080506",
-        backgroundImage:
-          "radial-gradient(ellipse 75% 40% at 50% 0%, rgba(212,162,56,0.16), transparent 70%), radial-gradient(ellipse 50% 35% at 15% 25%, rgba(127,29,29,0.16), transparent 70%), radial-gradient(ellipse 50% 35% at 85% 25%, rgba(127,29,29,0.14), transparent 70%)",
-      }}
-    >
+    <div className="min-h-screen bg-[#070506] text-amber-50 font-sans selection:bg-amber-400 selection:text-stone-950">
       <ConfettiOverlay burstKey={confettiKey} />
 
       {/* ============================================================ */}
-      {/* TOP GALA BAR */}
+      {/* BARRA SUPERIOR MINIMALISTA (MÓVIL PRIMERO) */}
       {/* ============================================================ */}
-      <header className="sticky top-0 z-40 bg-[#090607]/95 border-b border-amber-500/20 shadow-[0_8px_30px_rgba(0,0,0,0.65)]">
-        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-80" />
+      <header className="sticky top-0 z-40 bg-[#070506]/90 backdrop-blur-md border-b border-amber-500/15">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+          <Link
+            href="/posada"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-200/90 hover:text-amber-200 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 text-amber-400" />
+            <span>Posada</span>
+          </Link>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Link
-              href="/posada"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold transition-colors shrink-0"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 text-amber-300" />
-              <span className="hidden sm:inline">Posada Pineda</span>
-              <span className="sm:hidden">Posada</span>
-            </Link>
-
-            <div className="h-4 w-px bg-amber-500/25 hidden sm:block" />
-
-            <div className="flex items-center gap-1.5 min-w-0">
-              <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
-              <span className="text-xs sm:text-sm font-black tracking-wide uppercase text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-500 truncate font-display">
-                Navidad Pineda Awards 2026
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2">
             {adminPassword ? (
               <button
                 onClick={handleLockResults}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-bold"
               >
-                <Unlock className="w-3.5 h-3.5 text-emerald-300" />
-                <span className="hidden sm:inline">Cerrar Resultados</span>
-                <span className="sm:hidden">Salir</span>
+                <Unlock className="w-3.5 h-3.5" />
+                <span>Salir</span>
               </button>
             ) : (
               <button
@@ -519,44 +313,22 @@ export default function PosadaPremiosPage() {
                   setPasswordError(null);
                   setShowPasswordModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-200 text-xs font-bold transition-colors"
               >
                 <Lock className="w-3.5 h-3.5 text-amber-300" />
-                <span>Ver Resultados</span>
+                <span>Resultados</span>
               </button>
             )}
 
             <button
               onClick={() => setSoundEnabled((s) => !s)}
-              className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${
-                soundEnabled
-                  ? "bg-amber-500/15 border-amber-400/40 text-amber-300 hover:bg-amber-500/25"
-                  : "bg-stone-900 border-stone-800 text-stone-500 hover:text-stone-300"
-              }`}
-              title={soundEnabled ? "Silenciar sonido" : "Activar sonido"}
+              className="w-9 h-9 rounded-full bg-stone-900/90 border border-amber-500/20 text-amber-300 flex items-center justify-center"
               aria-label="Sonido"
             >
               {soundEnabled ? (
                 <Volume2 className="w-4 h-4" />
               ) : (
-                <VolumeX className="w-4 h-4" />
-              )}
-            </button>
-
-            <button
-              onClick={toggleFullscreen}
-              className="hidden sm:flex w-9 h-9 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-amber-500/25 text-amber-200 items-center justify-center transition-colors"
-              title={
-                isFullscreen
-                  ? "Salir de pantalla completa"
-                  : "Modo TV / Pantalla completa"
-              }
-              aria-label="Pantalla completa"
-            >
-              {isFullscreen ? (
-                <Minimize2 className="w-4 h-4" />
-              ) : (
-                <Maximize2 className="w-4 h-4" />
+                <VolumeX className="w-4 h-4 text-stone-500" />
               )}
             </button>
           </div>
@@ -564,572 +336,595 @@ export default function PosadaPremiosPage() {
       </header>
 
       {/* ============================================================ */}
-      {/* VISTA DE RESULTADOS (SOLO CON CONTRASEÑA: batmanabrira) */}
+      {/* PANEL DE RESULTADOS (CONTRASEÑA: batmanabrira) */}
       {/* ============================================================ */}
       {adminPassword && resultsData ? (
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 space-y-8">
-          {/* Admin Top Control Panel */}
-          <div className="rounded-[1.75rem] bg-gradient-to-br from-[#1d140c] via-[#130c09] to-[#0b0707] border border-amber-400/40 p-5 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <main className="max-w-5xl mx-auto px-4 py-6 pb-20 space-y-6">
+          {/* Header & Actions */}
+          <section className="space-y-4 pb-5 border-b border-amber-500/20">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-black uppercase tracking-widest mb-2">
-                  <Crown className="w-3.5 h-3.5" />
-                  <span>Panel Privado · Top 3 en Vivo</span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-300 to-amber-500 font-display">
-                  Resultados Navidad Pineda Awards 2026
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
+                  Resultados en Vivo · Top 3
+                </p>
+                <h1 className="text-2xl sm:text-3xl font-black text-amber-100 font-display">
+                  Navidad Pineda Awards 2026
                 </h1>
-                <p className="text-xs sm:text-sm text-amber-100/70 mt-1">
-                  Total acumulado:{" "}
-                  <strong className="text-amber-300 text-base">
-                    {resultsData.totalVotes}
-                  </strong>{" "}
-                  {resultsData.totalVotes === 1 ? "voto" : "votos"} entre las 10
-                  categorías.
-                </p>
               </div>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  onClick={() => setCeremonyIndex(0)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-stone-950 font-black text-xs uppercase tracking-wider shadow-lg transition-colors active:scale-95"
-                >
-                  <Tv className="w-4 h-4" />
-                  <span>Modo Ceremonia (Día del Evento)</span>
-                </button>
-
-                <button
-                  onClick={() => fetchResults(adminPassword)}
-                  disabled={loadingResults}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#16100c] hover:bg-[#221710] border border-amber-500/35 text-amber-200 text-xs font-bold transition-colors"
-                >
-                  <RefreshCw
-                    className={`w-3.5 h-3.5 text-amber-300 ${
-                      loadingResults ? "animate-spin" : ""
-                    }`}
-                  />
-                  <span>Actualizar</span>
-                </button>
-
-                <button
-                  onClick={handleCopyTop3Summary}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#16100c] hover:bg-[#221710] border border-amber-500/35 text-amber-200 text-xs font-bold transition-colors"
-                >
-                  {copiedSummary ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Copiado</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Copiar Top 3</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  onClick={handleResetAllVotes}
-                  disabled={resettingVotes}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-bold transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{resettingVotes ? "Borrando…" : "Reiniciar votos"}</span>
-                </button>
-              </div>
+              <p className="text-sm text-amber-200/80">
+                Total:{" "}
+                <strong className="text-amber-300 text-lg">
+                  {resultsData.totalVotes}
+                </strong>{" "}
+                {resultsData.totalVotes === 1 ? "voto" : "votos"}
+              </p>
             </div>
-          </div>
 
-          {/* Top 3 Results Grid for All 10 Categories */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-            {resultsData.categories.map((cat, idx) => {
-              const medals = [
-                {
-                  label: "1.º",
-                  icon: "🥇",
-                  bar: "from-amber-300 to-amber-500",
-                  border: "border-amber-400/50 bg-amber-400/10",
-                  text: "text-amber-200",
-                },
-                {
-                  label: "2.º",
-                  icon: "🥈",
-                  bar: "from-slate-200 to-slate-400",
-                  border: "border-slate-400/35 bg-slate-400/5",
-                  text: "text-slate-200",
-                },
-                {
-                  label: "3.º",
-                  icon: "🥉",
-                  bar: "from-orange-400 to-amber-700",
-                  border: "border-orange-500/35 bg-orange-500/5",
-                  text: "text-orange-200",
-                },
-              ];
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setCeremonyIndex(0)}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-stone-950 font-black text-xs uppercase tracking-wider active:scale-95"
+              >
+                <Tv className="w-4 h-4" />
+                <span>Modo Ceremonia</span>
+              </button>
 
-              const showAll = Boolean(expandedAllCat[cat.categoryId]);
-
-              return (
-                <div
-                  key={cat.categoryId}
-                  className="rounded-[1.5rem] bg-gradient-to-br from-[#16100c] via-[#100b0a] to-[#0a0707] border border-amber-500/25 p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-xl"
-                >
-                  <div className="space-y-4">
-                    {/* Card Header */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[10px] font-mono font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300">
-                            Categoría {cat.number}
-                          </span>
-                          <span className="text-[11px] font-bold text-amber-200/70">
-                            {cat.totalVotes}{" "}
-                            {cat.totalVotes === 1 ? "voto" : "votos"}
-                          </span>
-                        </div>
-                        <h3 className="text-base sm:text-lg font-black text-white font-display leading-snug">
-                          {cat.emoji} {cat.title}
-                        </h3>
-                      </div>
-
-                      <button
-                        onClick={() => setCeremonyIndex(idx)}
-                        className="px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-[11px] font-bold text-amber-200 shrink-0 transition-colors"
-                        title="Presentar esta categoría en pantalla grande"
-                      >
-                        Presentar →
-                      </button>
-                    </div>
-
-                    {/* Top 3 Podium */}
-                    {cat.top3.length === 0 ? (
-                      <div className="rounded-xl bg-[#0b0706] border border-amber-500/15 py-6 text-center text-xs text-stone-500">
-                        Sin votos registrados todavía en esta categoría
-                      </div>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {cat.top3.map((entry, rankIdx) => {
-                          const style = medals[rankIdx];
-                          const pct =
-                            cat.totalVotes > 0
-                              ? Math.round((entry.votes / cat.totalVotes) * 100)
-                              : 0;
-                          return (
-                            <div
-                              key={entry.name}
-                              className={`rounded-xl border p-3 ${style.border}`}
-                            >
-                              <div className="flex items-center justify-between gap-2 mb-1.5">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span className="text-lg shrink-0">
-                                    {style.icon}
-                                  </span>
-                                  <span
-                                    className={`text-sm sm:text-base font-black truncate ${style.text}`}
-                                  >
-                                    {entry.name}
-                                  </span>
-                                </div>
-                                <span className="text-xs font-black text-white whitespace-nowrap shrink-0">
-                                  {entry.votes}{" "}
-                                  {entry.votes === 1 ? "voto" : "votos"}{" "}
-                                  <span className="text-amber-300/75 font-mono">
-                                    ({pct}%)
-                                  </span>
-                                </span>
-                              </div>
-                              <div className="h-2 w-full rounded-full bg-black/50 overflow-hidden">
-                                <div
-                                  className={`h-full rounded-full bg-gradient-to-r ${style.bar}`}
-                                  style={{ width: `${Math.max(pct, 4)}%` }}
-                                />
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Extra votes beyond Top 3 */}
-                  {cat.allVotes.length > 3 && (
-                    <div className="pt-2 border-t border-amber-500/15">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedAllCat((prev) => ({
-                            ...prev,
-                            [cat.categoryId]: !prev[cat.categoryId],
-                          }))
-                        }
-                        className="text-[11px] font-bold text-amber-300/80 hover:text-amber-200 flex items-center gap-1"
-                      >
-                        <span>
-                          {showAll
-                            ? "Ocultar resto de posiciones"
-                            : `Ver otros ${cat.allVotes.length - 3} votados`}
-                        </span>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform ${
-                            showAll ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-
-                      {showAll && (
-                        <div className="mt-2 space-y-1 text-xs text-amber-100/75">
-                          {cat.allVotes.slice(3).map((entry, restIdx) => (
-                            <div
-                              key={entry.name}
-                              className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-black/30"
-                            >
-                              <span>
-                                {restIdx + 4}. {entry.name}
-                              </span>
-                              <span className="font-mono text-amber-300">
-                                {entry.votes}{" "}
-                                {entry.votes === 1 ? "voto" : "votos"}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </main>
-      ) : (
-        /* ============================================================ */
-        /* VISTA PÚBLICA DE VOTACIÓN (PARA TODA LA FAMILIA CON EL LINK) */
-        /* ============================================================ */
-        <>
-          {/* HERO SECTION DE GALA */}
-          <section className="relative pt-6 sm:pt-10 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-5xl mx-auto">
-              <div className="flex justify-center mb-4">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500/15 via-yellow-400/15 to-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em]">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Votación Oficial · Posada Pineda 2026</span>
-                </div>
-              </div>
-
-              {/* Official Golden Hero Artwork Frame */}
-              <div className="relative rounded-[1.75rem] sm:rounded-[2.25rem] overflow-hidden border border-amber-400/35 shadow-[0_25px_80px_rgba(0,0,0,0.85),0_0_60px_rgba(212,162,56,0.18)] bg-[#140b05]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/img/posada/navidad-pineda-awards-hero.webp"
-                  alt="Navidad Pineda Awards 2026"
-                  className="w-full h-auto block object-cover"
+              <button
+                onClick={() => fetchResults(adminPassword)}
+                disabled={loadingResults}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-stone-900 border border-amber-500/30 text-amber-200 text-xs font-bold"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${
+                    loadingResults ? "animate-spin" : ""
+                  }`}
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080506]/75 via-transparent to-[#080506]/15" />
-                <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-amber-300/20 rounded-[1.75rem] sm:rounded-[2.25rem]" />
-              </div>
+                <span>Actualizar</span>
+              </button>
 
-              <div className="text-center mt-6 sm:mt-8 space-y-4">
-                <div className="flex items-center justify-center gap-3 text-amber-400/70">
-                  <span className="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent to-amber-400/60" />
-                  <Trophy className="w-5 h-5 text-amber-300" />
-                  <span className="h-px w-12 sm:w-20 bg-gradient-to-l from-transparent to-amber-400/60" />
-                </div>
+              <button
+                onClick={handleCopyTop3Summary}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-stone-900 border border-amber-500/30 text-amber-200 text-xs font-bold"
+              >
+                {copiedSummary ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Copiado</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copiar Top 3</span>
+                  </>
+                )}
+              </button>
 
-                <p className="text-sm sm:text-base text-amber-100/85 max-w-xl mx-auto leading-relaxed">
-                  Elige a tus favoritos en las{" "}
-                  <strong className="text-amber-300">
-                    10 categorías oficiales
-                  </strong>
-                  . Puedes votar{" "}
-                  <strong className="text-white">las veces que quieras</strong>{" "}
-                  — los resultados se revelarán el día de la Posada.
-                </p>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-                  <a
-                    href="#categorias"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-stone-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_10px_30px_rgba(245,158,11,0.35)] transition-colors"
-                  >
-                    <Vote className="w-4 h-4" />
-                    <span>Votar Ahora</span>
-                  </a>
-
-                  <button
-                    onClick={() => {
-                      setPasswordError(null);
-                      setShowPasswordModal(true);
-                    }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#17100c] hover:bg-[#221710] border border-amber-400/35 text-amber-100 font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors"
-                  >
-                    <Lock className="w-4 h-4 text-amber-300" />
-                    <span>Ver Resultados</span>
-                  </button>
-                </div>
-              </div>
+              <button
+                onClick={handleResetAllVotes}
+                disabled={resettingVotes}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs font-bold"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{resettingVotes ? "Borrando…" : "Reiniciar"}</span>
+              </button>
             </div>
           </section>
 
-          {/* 10 CATEGORÍAS PARA VOTAR */}
+          {/* 10 Category Top-3 Cards */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {resultsData.categories.map((cat, idx) => {
+              const medals = ["🥇", "🥈", "🥉"];
+              const barColors = [
+                "from-amber-300 to-amber-500",
+                "from-slate-200 to-slate-400",
+                "from-orange-400 to-amber-700",
+              ];
+              const showAll = Boolean(expandedAllCat[cat.categoryId]);
+
+              return (
+                <article
+                  key={cat.categoryId}
+                  className="rounded-2xl overflow-hidden bg-[#0e0a09] border border-amber-500/25 flex flex-col"
+                >
+                  {/* Illustrated Category Banner */}
+                  <div className="relative aspect-[16/7] w-full bg-[#090605] overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={CATEGORY_IMAGE_MAP[cat.categoryId]}
+                      alt={cat.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-right"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#090605] via-[#090605]/85 to-transparent" />
+                    <div className="absolute inset-0 p-4 flex flex-col justify-between max-w-[70%]">
+                      <span className="text-[10px] font-mono font-black tracking-[0.2em] uppercase text-amber-400">
+                        {cat.number} · {cat.totalVotes}{" "}
+                        {cat.totalVotes === 1 ? "voto" : "votos"}
+                      </span>
+                      <h2 className="text-base sm:text-lg font-black text-amber-50 font-display leading-tight">
+                        {cat.title}
+                      </h2>
+                    </div>
+                    <button
+                      onClick={() => setCeremonyIndex(idx)}
+                      className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/75 border border-amber-400/40 text-[10px] font-bold text-amber-200 hover:bg-amber-400 hover:text-stone-950 transition-colors"
+                    >
+                      Presentar
+                    </button>
+                  </div>
+
+                  {/* Top 3 List */}
+                  <div className="p-4 space-y-2.5 flex-1">
+                    {cat.top3.length === 0 ? (
+                      <p className="text-xs text-stone-500 text-center py-4">
+                        Sin votos aún
+                      </p>
+                    ) : (
+                      cat.top3.map((entry, rIdx) => {
+                        const pct =
+                          cat.totalVotes > 0
+                            ? Math.round((entry.votes / cat.totalVotes) * 100)
+                            : 0;
+                        return (
+                          <div key={entry.name} className="space-y-1">
+                            <div className="flex items-center justify-between text-xs sm:text-sm gap-2">
+                              <span className="font-bold text-amber-50 truncate">
+                                {medals[rIdx]} {entry.name}
+                              </span>
+                              <span className="font-black text-amber-300 shrink-0">
+                                {entry.votes}{" "}
+                                <span className="text-[11px] font-mono text-amber-200/60">
+                                  ({pct}%)
+                                </span>
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-stone-900 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full bg-gradient-to-r ${barColors[rIdx]}`}
+                                style={{ width: `${Math.max(pct, 4)}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+
+                    {cat.allVotes.length > 3 && (
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedAllCat((prev) => ({
+                              ...prev,
+                              [cat.categoryId]: !prev[cat.categoryId],
+                            }))
+                          }
+                          className="text-[11px] font-bold text-amber-300/80 hover:text-amber-200 inline-flex items-center gap-1"
+                        >
+                          <span>
+                            {showAll
+                              ? "Ocultar resto"
+                              : `Ver ${cat.allVotes.length - 3} más`}
+                          </span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform ${
+                              showAll ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                        {showAll && (
+                          <ul className="mt-2 space-y-1 text-xs text-amber-100/70">
+                            {cat.allVotes.slice(3).map((e, i) => (
+                              <li
+                                key={e.name}
+                                className="flex justify-between py-0.5 border-b border-amber-500/10 last:border-0"
+                              >
+                                <span>
+                                  {i + 4}. {e.name}
+                                </span>
+                                <span className="font-mono text-amber-300">
+                                  {e.votes}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        </main>
+      ) : (
+        /* ============================================================ */
+        /* VISTA PÚBLICA MÓVIL-FIRST: HERO LIMPIO + 10 TARJETAS CON ARTE */
+        /* ============================================================ */
+        <>
+          {/* CLEAN FULL-BLEED THEATER GALA HERO */}
+          <section className="relative overflow-hidden">
+            {/* Seamless Generated Stage Backdrop */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/posada/navidad-pineda-awards-hero.webp"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-90 pointer-events-none select-none"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#070506]/35 via-[#070506]/25 to-[#070506] pointer-events-none" />
+
+            <div className="relative z-10 max-w-3xl mx-auto px-5 pt-12 pb-10 sm:pt-20 sm:pb-16 text-center">
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.35em] text-amber-300/90 mb-3">
+                Gala Oficial · Posada Pineda
+              </p>
+
+              <h1 className="font-display font-black uppercase tracking-tight leading-[0.95] drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
+                <span className="block text-4xl sm:text-6xl md:text-7xl text-transparent bg-clip-text bg-gradient-to-b from-[#fff3c4] via-[#e8b949] to-[#a67418]">
+                  NAVIDAD
+                </span>
+                <span className="block text-5xl sm:text-7xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-b from-[#fff5cc] via-[#f0c451] to-[#9e6b12] -mt-0.5">
+                  PINEDA
+                </span>
+                <span className="block text-lg sm:text-2xl md:text-3xl tracking-[0.28em] text-amber-200 mt-2 font-bold">
+                  AWARDS 2026
+                </span>
+              </h1>
+
+              <p className="text-xs sm:text-sm text-amber-100/80 max-w-sm mx-auto mt-5 leading-relaxed">
+                Elige a tus favoritos en las 10 categorías. Puedes votar las
+                veces que quieras.
+              </p>
+
+              <a
+                href="#categorias"
+                className="mt-6 inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-[#f7d774] via-[#e4b038] to-[#c98e1e] hover:brightness-110 text-stone-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_8px_30px_rgba(228,176,56,0.35)] active:scale-95 transition-transform"
+              >
+                <Trophy className="w-4 h-4" />
+                <span>Empezar a Votar</span>
+              </a>
+            </div>
+          </section>
+
+          {/* 10 CATEGORÍAS CON ILUSTRACIÓN DEDICADA (LIMPIO, SIN DIVS EXTRA) */}
           <main
             id="categorias"
-            className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-6"
+            className="max-w-5xl mx-auto px-4 pt-2 pb-16 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
           >
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-amber-500/20 pb-4">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
-                  Boleta Oficial · 30 Participantes
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-400 font-display mt-0.5">
-                  Vota en Cada Categoría
-                </h2>
-              </div>
-              <span className="text-xs text-amber-200/70">
-                ✨ Voto secreto · Ilimitado
-              </span>
-            </div>
+            {AWARD_CATEGORIES.map((category) => {
+              const selectedName = selectedByCat[category.id] || "";
+              const isSubmitting = submittingCat === category.id;
+              const feedback = lastVoteFeedback[category.id];
+              const isGridOpen = expandedGridCat === category.id;
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-              {AWARD_CATEGORIES.map(renderCategoryCard)}
-            </div>
+              return (
+                <article
+                  key={category.id}
+                  className="rounded-2xl overflow-hidden bg-[#100b09] border border-amber-500/20 shadow-[0_12px_32px_rgba(0,0,0,0.5)] flex flex-col"
+                >
+                  {/* Custom Illustrated Category Graphic Header */}
+                  <div className="relative aspect-[16/8.2] sm:aspect-[16/8] w-full bg-[#090605] overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={category.image}
+                      alt={category.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-right block"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#090605] via-[#090605]/80 to-transparent" />
+                    <div className="absolute inset-0 p-4 sm:p-5 flex flex-col justify-center max-w-[66%]">
+                      <span className="text-[11px] font-mono font-bold tracking-[0.22em] text-amber-400/90 uppercase mb-1">
+                        Categoría {category.number}
+                      </span>
+                      <h2 className="text-lg sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-br from-amber-50 via-amber-100 to-amber-300 font-display leading-snug drop-shadow">
+                        {category.title}
+                      </h2>
+                    </div>
+                  </div>
 
-            <div className="pt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/posada"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#150f0c] hover:bg-[#1f1611] border border-amber-500/30 text-amber-200 text-xs font-bold uppercase tracking-wider transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4 text-amber-300" />
-                <span>Volver a Posada Pineda 2026</span>
-              </Link>
+                  {/* Clean Single-Row Mobile-First Voting Controls */}
+                  <div className="p-3.5 sm:p-4 space-y-2.5 bg-[#0e0908] border-t border-amber-500/15">
+                    <div className="flex gap-2">
+                      <select
+                        value={selectedName}
+                        onChange={(e) =>
+                          setSelectedByCat((prev) => ({
+                            ...prev,
+                            [category.id]: e.target.value,
+                          }))
+                        }
+                        aria-label={`Elegir nominado para ${category.title}`}
+                        className="flex-1 min-w-0 min-h-[46px] rounded-xl bg-[#18110d] border border-amber-500/30 focus:border-amber-300 px-3 text-sm font-semibold text-amber-50 focus:outline-none"
+                      >
+                        <option value="">Elige un nombre…</option>
+                        {AWARD_NOMINEES.map((name) => (
+                          <option key={name} value={name}>
+                            {name}
+                          </option>
+                        ))}
+                      </select>
 
-              <button
-                onClick={() => {
-                  setPasswordError(null);
-                  setShowPasswordModal(true);
-                }}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/35 text-amber-200 text-xs font-bold uppercase tracking-wider transition-colors"
-              >
-                <Lock className="w-4 h-4 text-amber-300" />
-                <span>Ver Resultados (Admin)</span>
-              </button>
-            </div>
+                      <button
+                        type="button"
+                        disabled={!selectedName || isSubmitting}
+                        onClick={() => castVote(category.id, selectedName)}
+                        className="min-h-[46px] px-5 rounded-xl bg-gradient-to-r from-[#f7d774] via-[#e4b038] to-[#c98e1e] disabled:opacity-35 text-stone-950 font-black text-xs uppercase tracking-wider active:scale-95 transition-transform shrink-0"
+                      >
+                        {isSubmitting ? "…" : "Votar"}
+                      </button>
+                    </div>
+
+                    {/* Minimal inline toggle for 1-tap name list */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedGridCat(isGridOpen ? null : category.id)
+                      }
+                      className="w-full flex items-center justify-between text-[11px] font-semibold text-amber-200/70 hover:text-amber-200 px-1 py-0.5"
+                    >
+                      <span>
+                        {isGridOpen
+                          ? "Ocultar nombres"
+                          : "Ver los 30 nombres para votar con 1 toque"}
+                      </span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-amber-400 transition-transform ${
+                          isGridOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isGridOpen && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1 max-h-56 overflow-y-auto">
+                        {AWARD_NOMINEES.map((name) => (
+                          <button
+                            key={name}
+                            type="button"
+                            disabled={isSubmitting}
+                            onClick={() => {
+                              setSelectedByCat((prev) => ({
+                                ...prev,
+                                [category.id]: name,
+                              }));
+                              castVote(category.id, name);
+                            }}
+                            className={`px-2.5 py-2 rounded-lg text-xs font-semibold text-left truncate border active:scale-95 transition-colors ${
+                              selectedName === name
+                                ? "bg-amber-400/20 border-amber-400 text-amber-100"
+                                : "bg-[#150f0c] border-amber-500/15 hover:border-amber-400/50 text-amber-50/90"
+                            }`}
+                          >
+                            {name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Minimal vote confirmation line */}
+                    {feedback && (
+                      <p
+                        className={`text-xs font-semibold px-1 pt-0.5 ${
+                          feedback.error
+                            ? "text-rose-300"
+                            : "text-emerald-300"
+                        }`}
+                      >
+                        {feedback.error
+                          ? `⚠️ ${feedback.error}`
+                          : `✓ Voto registrado para ${feedback.name} (+${feedback.count})`}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </main>
+
+          {/* Clean Footer Action */}
+          <footer className="pb-12 px-4 text-center">
+            <button
+              onClick={() => {
+                setPasswordError(null);
+                setShowPasswordModal(true);
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#120d0a] border border-amber-500/25 text-amber-200/80 hover:text-amber-200 text-xs font-bold"
+            >
+              <Lock className="w-3.5 h-3.5 text-amber-400" />
+              <span>Ver Resultados (Admin)</span>
+            </button>
+          </footer>
         </>
       )}
 
       {/* ============================================================ */}
-      {/* MODAL DE CONTRASEÑA PARA VER RESULTADOS */}
+      {/* MODAL DE CONTRASEÑA (batmanabrira) */}
       {/* ============================================================ */}
       {showPasswordModal && (
         <div
           onClick={() => setShowPasswordModal(false)}
-          className="fixed inset-0 z-50 bg-[#050304]/90 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
         >
-          <div
+          <form
+            onSubmit={handlePasswordSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-[1.75rem] bg-gradient-to-b from-[#1a120b] to-[#0c0807] border border-amber-400/45 shadow-2xl p-6 sm:p-7 space-y-5 relative"
+            className="w-full max-w-sm rounded-3xl bg-[#130d0a] border border-amber-400/40 p-6 space-y-4 relative shadow-2xl"
           >
             <button
+              type="button"
               onClick={() => setShowPasswordModal(false)}
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-900 border border-amber-500/25 text-amber-200 hover:text-white flex items-center justify-center"
+              className="absolute top-4 right-4 text-amber-200/70 hover:text-white"
               aria-label="Cerrar"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
 
-            <div className="text-center space-y-2">
-              <div className="w-14 h-14 rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center mx-auto text-amber-300">
-                <Lock className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-black text-white font-display">
-                Acceso a Resultados
+            <div className="text-center space-y-1">
+              <Lock className="w-6 h-6 text-amber-400 mx-auto mb-2" />
+              <h3 className="text-lg font-black text-white font-display">
+                Ver Resultados
               </h3>
-              <p className="text-xs text-amber-100/70">
-                Ingresa la contraseña para ver el Top 3 y los votos en vivo.
+              <p className="text-xs text-amber-100/65">
+                Ingresa la contraseña de administrador
               </p>
             </div>
 
-            <form onSubmit={handlePasswordSubmit} className="space-y-4">
-              <div className="relative">
-                <input
-                  type={showPasswordText ? "text" : "password"}
-                  value={passwordInput}
-                  onChange={(e) => {
-                    setPasswordInput(e.target.value);
-                    setPasswordError(null);
-                  }}
-                  placeholder="Contraseña..."
-                  autoFocus
-                  className="w-full rounded-xl bg-[#0b0706] border border-amber-500/35 focus:border-amber-300 pl-4 pr-11 py-3 text-sm text-white placeholder:text-stone-500 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPasswordText((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-amber-300/70 hover:text-amber-200"
-                  aria-label="Mostrar contraseña"
-                >
-                  {showPasswordText ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-
-              {passwordError && (
-                <div className="text-xs font-semibold text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3.5 py-2 text-center">
-                  {passwordError}
-                </div>
-              )}
-
+            <div className="relative">
+              <input
+                type={showPasswordText ? "text" : "password"}
+                value={passwordInput}
+                onChange={(e) => {
+                  setPasswordInput(e.target.value);
+                  setPasswordError(null);
+                }}
+                placeholder="Contraseña…"
+                autoFocus
+                className="w-full rounded-xl bg-[#090605] border border-amber-500/35 focus:border-amber-300 pl-4 pr-11 py-3 text-sm text-white focus:outline-none"
+              />
               <button
-                type="submit"
-                disabled={!passwordInput.trim() || checkingPassword}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 disabled:opacity-45 text-stone-950 font-black text-xs uppercase tracking-wider shadow-lg transition-colors"
+                type="button"
+                onClick={() => setShowPasswordText((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-amber-300/70"
+                aria-label="Mostrar contraseña"
               >
-                {checkingPassword ? "Verificando…" : "Entrar a Resultados"}
+                {showPasswordText ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
               </button>
-            </form>
-          </div>
+            </div>
+
+            {passwordError && (
+              <p className="text-xs font-semibold text-rose-300 text-center">
+                {passwordError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={!passwordInput.trim() || checkingPassword}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#f7d774] via-[#e4b038] to-[#c98e1e] disabled:opacity-40 text-stone-950 font-black text-xs uppercase tracking-wider"
+            >
+              {checkingPassword ? "Verificando…" : "Entrar"}
+            </button>
+          </form>
         </div>
       )}
 
       {/* ============================================================ */}
-      {/* MODAL DE CEREMONIA EN PANTALLA GRANDE (DÍA DEL EVENTO) */}
+      {/* MODAL DE CEREMONIA (DÍA DEL EVENTO) */}
       {/* ============================================================ */}
       {ceremonyIndex !== null && activeCeremonyCat && (
         <div
           onClick={() => setCeremonyIndex(null)}
-          className="fixed inset-0 z-50 bg-[#050304]/95 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl rounded-[2rem] bg-gradient-to-b from-[#1e140b] via-[#110b09] to-[#090606] border-2 border-amber-400/55 shadow-[0_0_90px_rgba(212,162,56,0.28)] p-5 sm:p-8 md:p-10 relative overflow-hidden my-auto"
+            className="w-full max-w-2xl rounded-3xl overflow-hidden bg-[#100a08] border border-amber-400/50 shadow-2xl my-auto"
           >
-            <div className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
-
-            <div className="flex items-center justify-between gap-3 mb-5">
-              <span className="text-xs font-mono font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300">
-                Premio {activeCeremonyCat.number} / {AWARD_CATEGORIES.length} ·{" "}
-                {activeCeremonyCat.totalVotes} votos
-              </span>
-
+            {/* Illustrated Banner */}
+            <div className="relative aspect-[16/7] w-full bg-[#090605]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={CATEGORY_IMAGE_MAP[activeCeremonyCat.categoryId]}
+                alt={activeCeremonyCat.title}
+                className="w-full h-full object-cover object-right"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#090605] via-[#090605]/80 to-transparent" />
+              <div className="absolute inset-0 p-5 sm:p-7 flex flex-col justify-center max-w-[70%]">
+                <span className="text-xs font-mono font-bold tracking-[0.22em] text-amber-400 uppercase mb-1">
+                  Premio {activeCeremonyCat.number} / {AWARD_CATEGORIES.length}
+                </span>
+                <h3 className="text-xl sm:text-3xl font-black text-amber-50 font-display leading-tight">
+                  {activeCeremonyCat.title}
+                </h3>
+              </div>
               <button
                 onClick={() => setCeremonyIndex(null)}
-                className="w-10 h-10 rounded-full bg-stone-900 border border-amber-500/30 hover:border-amber-300 text-amber-200 hover:text-white flex items-center justify-center transition-colors"
-                aria-label="Cerrar ceremonia"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/75 border border-amber-400/35 text-amber-200 flex items-center justify-center"
+                aria-label="Cerrar"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="text-center space-y-2.5 mb-6">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#0c0807] border border-amber-400/40 flex items-center justify-center text-4xl mx-auto">
-                {activeCeremonyCat.emoji}
-              </div>
-              <h3 className="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-300 to-amber-500 font-display leading-tight">
-                {activeCeremonyCat.title}
-              </h3>
-            </div>
-
-            {activeCeremonyCat.top3.length === 0 ? (
-              <div className="rounded-3xl bg-[#0c0807] border border-amber-500/25 p-8 text-center text-sm text-stone-400">
-                Todavía no hay votos registrados en esta categoría.
-              </div>
-            ) : ceremonyRevealed[activeCeremonyCat.categoryId] ? (
-              <div className="space-y-4">
-                {/* #1 Winner Spotlight */}
-                <div className="rounded-3xl bg-gradient-to-b from-amber-500/20 via-amber-400/10 to-transparent border-2 border-amber-400/60 p-6 text-center space-y-2">
-                  <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400 text-stone-950 text-[11px] font-black uppercase tracking-widest">
-                    <Trophy className="w-3.5 h-3.5" />
-                    <span>🥇 1.º Lugar · Ganador 2026</span>
-                  </div>
-                  <div className="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-amber-300 font-display tracking-tight py-1">
-                    {activeCeremonyCat.top3[0].name}
-                  </div>
-                  <div className="text-sm font-black text-amber-300">
-                    {activeCeremonyCat.top3[0].votes}{" "}
-                    {activeCeremonyCat.top3[0].votes === 1 ? "voto" : "votos"}
-                  </div>
-                </div>
-
-                {/* #2 & #3 Runners-up */}
-                {activeCeremonyCat.top3.length > 1 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {activeCeremonyCat.top3.slice(1).map((runner, rIdx) => (
-                      <div
-                        key={runner.name}
-                        className="rounded-2xl bg-[#0e0908] border border-amber-500/25 p-4 flex items-center justify-between gap-2"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-2xl">
-                            {rIdx === 0 ? "🥈" : "🥉"}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-[10px] font-black uppercase tracking-wider text-amber-300/70">
-                              {rIdx === 0 ? "2.º Lugar" : "3.º Lugar"}
-                            </div>
-                            <div className="text-base sm:text-lg font-black text-white truncate">
-                              {runner.name}
-                            </div>
-                          </div>
-                        </div>
-                        <span className="text-xs font-black px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-200 shrink-0">
-                          {runner.votes}{" "}
-                          {runner.votes === 1 ? "voto" : "votos"}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="rounded-3xl bg-[#0c0807] border border-amber-400/35 p-7 sm:p-10 text-center space-y-5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-widest">
-                  <Medal className="w-4 h-4" />
-                  <span>Sobre Dorado Cerrado</span>
-                </div>
-
-                <p className="text-sm text-amber-100/75 max-w-md mx-auto">
-                  Los votos están listos ({activeCeremonyCat.totalVotes}{" "}
-                  {activeCeremonyCat.totalVotes === 1
-                    ? "voto recibido"
-                    : "votos recibidos"}
-                  ). Abre el sobre para revelar al Top 3 y al ganador oficial.
+            {/* Stage Body */}
+            <div className="p-5 sm:p-7 space-y-5">
+              {activeCeremonyCat.top3.length === 0 ? (
+                <p className="text-center text-sm text-stone-400 py-8">
+                  Todavía no hay votos en esta categoría.
                 </p>
+              ) : ceremonyRevealed[activeCeremonyCat.categoryId] ? (
+                <div className="space-y-4">
+                  <div className="text-center py-4 space-y-1">
+                    <p className="text-xs font-black uppercase tracking-[0.25em] text-amber-400">
+                      🥇 1.º Lugar · Ganador 2026
+                    </p>
+                    <p className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-amber-300 font-display">
+                      {activeCeremonyCat.top3[0].name}
+                    </p>
+                    <p className="text-sm font-bold text-amber-300">
+                      {activeCeremonyCat.top3[0].votes}{" "}
+                      {activeCeremonyCat.top3[0].votes === 1 ? "voto" : "votos"}
+                    </p>
+                  </div>
 
+                  {activeCeremonyCat.top3.length > 1 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-amber-500/20">
+                      {activeCeremonyCat.top3.slice(1).map((runner, rIdx) => (
+                        <div
+                          key={runner.name}
+                          className="flex items-center justify-between px-4 py-3 rounded-xl bg-[#17100c] border border-amber-500/20"
+                        >
+                          <span className="font-bold text-sm text-white truncate">
+                            {rIdx === 0 ? "🥈" : "🥉"} {runner.name}
+                          </span>
+                          <span className="text-xs font-black text-amber-300 shrink-0">
+                            {runner.votes}{" "}
+                            {runner.votes === 1 ? "voto" : "votos"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-6 space-y-4">
+                  <p className="text-sm text-amber-100/75">
+                    {activeCeremonyCat.totalVotes}{" "}
+                    {activeCeremonyCat.totalVotes === 1
+                      ? "voto recibido"
+                      : "votos recibidos"}
+                  </p>
+                  <button
+                    onClick={() =>
+                      handleRevealCeremony(activeCeremonyCat.categoryId)
+                    }
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#f7d774] via-[#e4b038] to-[#c98e1e] text-stone-950 font-black text-xs sm:text-sm uppercase tracking-wider active:scale-95"
+                  >
+                    <MailOpen className="w-4 h-4" />
+                    <span>Abrir el Sobre Dorado</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-4 border-t border-amber-500/15">
                 <button
-                  onClick={() =>
-                    handleRevealCeremony(activeCeremonyCat.categoryId)
-                  }
-                  className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-stone-950 font-black text-sm uppercase tracking-wider shadow-[0_12px_35px_rgba(245,158,11,0.4)] active:scale-95 transition-colors"
+                  onClick={handleCeremonyPrev}
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-stone-900 border border-amber-500/25 text-amber-200 text-xs font-bold"
                 >
-                  <MailOpen className="w-5 h-5" />
-                  <span>Abrir el Sobre Dorado</span>
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Anterior</span>
+                </button>
+                <button
+                  onClick={handleCeremonyNext}
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-200 text-xs font-bold"
+                >
+                  <span>Siguiente</span>
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
-            )}
-
-            {/* Prev / Next Ceremony Controls */}
-            <div className="mt-6 pt-5 border-t border-amber-500/20 flex items-center justify-between gap-3">
-              <button
-                onClick={handleCeremonyPrev}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-amber-500/25 text-amber-100 text-xs font-bold transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4 text-amber-300" />
-                <span>Anterior</span>
-              </button>
-
-              <span className="hidden sm:inline text-[11px] font-mono text-stone-500">
-                Usa ← → para avanzar de premio
-              </span>
-
-              <button
-                onClick={handleCeremonyNext}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-xs font-bold transition-colors"
-              >
-                <span>Siguiente</span>
-                <ChevronRight className="w-4 h-4 text-amber-300" />
-              </button>
             </div>
           </div>
         </div>
