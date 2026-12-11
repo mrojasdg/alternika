@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   Participant,
+  INITIAL_PARTICIPANTS_NAMES,
   WHEEL_SLICE_COLORS,
   createDefaultParticipants,
   shuffleArray,
@@ -55,7 +56,7 @@ interface PosadaRouletteProps {
   onCelebrate: () => void;
 }
 
-const STORAGE_KEY = "alternika_posada_participants_v1";
+const STORAGE_KEY = "alternika_posada_participants_v2";
 
 function formatTimeNow(): string {
   return new Date().toLocaleTimeString("es-MX", {
@@ -948,7 +949,7 @@ export function PosadaRoulette({
                   className="text-amber-300/80 hover:text-amber-200 inline-flex items-center gap-1 font-semibold"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>Reiniciar (28)</span>
+                  <span>Reiniciar ({INITIAL_PARTICIPANTS_NAMES.length})</span>
                 </button>
               </div>
             </div>

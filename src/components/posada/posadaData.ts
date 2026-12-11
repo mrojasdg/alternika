@@ -20,6 +20,7 @@ export const INITIAL_PARTICIPANTS_NAMES: string[] = [
   "Pollo",
   "Rodrigo",
   "Yuriko Pineda",
+  "Mau",
   "Korei Pineda",
   "Ángel Pineda",
   "Jeni Reyes",
@@ -32,7 +33,7 @@ export const INITIAL_PARTICIPANTS_NAMES: string[] = [
   "Osvaldo",
   "Manuelito",
   "Natalia",
-  "Fernando (güero)",
+  "El güero",
 ];
 
 export function createDefaultParticipants(): Participant[] {
