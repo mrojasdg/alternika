@@ -55,7 +55,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
   {
     id: "mas-te-x-8",
     number: "02",
-    title: "El/La más Té x $8 del 2026",
+    title: "El/La más Té x 8 del 2026",
     tagline:
       "Maestro oficial del brindis, las mezclas legendarias y la buena copa en cada reunión.",
     emoji: "🥂",
@@ -123,6 +123,15 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
       "Cuando la fiesta apenas termina, ya está despierto, fresco y con café en mano.",
     emoji: "🌅",
     image: "/img/posada/awards/10-madrugador.webp",
+  },
+  {
+    id: "mas-buena-onda",
+    number: "10",
+    title: "El/La más buena onda del 2026",
+    tagline:
+      "Siempre con la mejor actitud, sonrisa contagiosa y vibra increíble en toda la familia.",
+    emoji: "🌟",
+    image: "/img/posada/awards/10-buena-onda.webp",
   },
 ];
 
