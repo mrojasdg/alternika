@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import {
   AWARD_CATEGORIES,
-  AWARD_NOMINEES,
+  AWARD_NOMINEES_SORTED,
 } from "@/components/posada/awardsData";
 import { ConfettiOverlay } from "@/components/posada/FestiveEffects";
 import { playTickSound, playWinFanfare } from "@/components/posada/posadaSounds";
@@ -637,7 +637,7 @@ export default function PosadaPremiosPage() {
                         className="flex-1 min-w-0 min-h-[46px] rounded-xl bg-[#18110d] border border-amber-500/30 focus:border-amber-300 px-3 text-sm font-semibold text-amber-50 focus:outline-none"
                       >
                         <option value="">Elige un nombre…</option>
-                        {AWARD_NOMINEES.map((name) => (
+                        {AWARD_NOMINEES_SORTED.map((name) => (
                           <option key={name} value={name}>
                             {name}
                           </option>
@@ -665,7 +665,7 @@ export default function PosadaPremiosPage() {
                       <span>
                         {isGridOpen
                           ? "Ocultar nombres"
-                          : `Ver los ${AWARD_NOMINEES.length} nombres para votar con 1 toque`}
+                          : `Ver los ${AWARD_NOMINEES_SORTED.length} nombres para votar con 1 toque`}
                       </span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 text-amber-400 transition-transform ${
@@ -676,7 +676,7 @@ export default function PosadaPremiosPage() {
 
                     {isGridOpen && (
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1 max-h-56 overflow-y-auto">
-                        {AWARD_NOMINEES.map((name) => (
+                        {AWARD_NOMINEES_SORTED.map((name) => (
                           <button
                             key={name}
                             type="button"

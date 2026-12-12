@@ -42,6 +42,11 @@ export const AWARD_NOMINEES: string[] = [
   "Sandy Pineda",
 ];
 
+// Alphabetically sorted list for display in voting UI (keeps AWARD_NOMINEES indices intact for Supabase vote codes)
+export const AWARD_NOMINEES_SORTED: string[] = [...AWARD_NOMINEES].sort(
+  (a, b) => a.localeCompare(b, "es", { sensitivity: "base" })
+);
+
 export const AWARD_CATEGORIES: AwardCategory[] = [
   {
     id: "mas-fiestero",
