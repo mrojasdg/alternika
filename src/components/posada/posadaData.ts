@@ -80,11 +80,12 @@ export const POSADA_GAMES: PosadaGameItem[] = [
     title: "Trineo navideño",
     shortTitle: "Trineo navideño",
     description:
-      "Próxima dinámica navideña familiar lista para configurarse en esta sección.",
-    badge: "Próximamente",
-    status: "coming_soon",
+      "Juego rápido por equipos con 3 minutos y fotos aleatorias (con contraseña hasta el día del evento).",
+    badge: "Con contraseña",
+    status: "ready",
     accent: "from-emerald-400 to-teal-500",
     emoji: "🛷",
+    href: "/posada/trineo",
   },
   {
     id: "navidad-pineda-awards",
