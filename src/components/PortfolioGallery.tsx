@@ -7,12 +7,14 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  ArrowUpRight
+  ArrowUpRight,
+  Play
 } from "lucide-react";
 
 export interface PortfolioItem {
   id: string;
   src: string;
+  muxPlaybackId?: string;
   title: string;
   category: string;
   tag: string;
@@ -291,11 +293,23 @@ export const PORTFOLIO_GALLERY: PortfolioItem[] = [
     description: "Visualización técnica con simulación de texturas y materiales fotorrealistas de alta fidelidad.",
     width: 800,
     height: 517
+  },
+  {
+    id: "video-la-fontana-tx",
+    src: "https://image.mux.com/8BIsG8Q8tXD5wvgLnttjNmaDM8901S8hGht02c6qWV015s/thumbnail.webp?width=800",
+    muxPlaybackId: "8BIsG8Q8tXD5wvgLnttjNmaDM8901S8hGht02c6qWV015s",
+    title: "La Fontana TX",
+    category: "Videos",
+    tag: "Video",
+    description: "Producción audiovisual y video promocional de marca.",
+    width: 1600,
+    height: 900
   }
 ];
 
 const CATEGORIES = [
   "Todos",
+  "Videos",
   "Branding",
   "Social Media",
   "Modelado 3D",
@@ -468,14 +482,34 @@ export function PortfolioGallery({
             onClick={() => setActiveLightboxIndex(idx)}
             className="break-inside-avoid mb-4 group cursor-pointer relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800/80 hover:border-cyan-accent/60 transition-all duration-300 shadow-lg hover:shadow-[0_10px_35px_rgba(0,240,255,0.2)] block"
           >
-            <Image
-              src={item.src}
-              alt={item.title}
-              width={item.width}
-              height={item.height}
-              className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105 block"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            />
+            {item.muxPlaybackId ? (
+              <div className="relative w-full aspect-video bg-slate-950">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.src}
+                  alt={item.title}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 block"
+                />
+                {/* Center Play Badge for Videos */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="w-14 h-14 rounded-full bg-slate-950/75 border border-cyan-accent/70 text-cyan-accent backdrop-blur-md flex items-center justify-center shadow-[0_0_25px_rgba(0,240,255,0.35)] group-hover:scale-110 group-hover:bg-cyan-accent group-hover:text-slate-950 transition-all duration-300">
+                    <Play className="w-6 h-6 fill-current ml-0.5" />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <Image
+                src={item.src}
+                alt={item.title}
+                width={item.width}
+                height={item.height}
+                className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105 block"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+            )}
 
             {/* Hover Overlay: Category badge on top, title & full-view icon on bottom right */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#020612]/90 via-[#020612]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5 pointer-events-none">
@@ -493,7 +527,11 @@ export function PortfolioGallery({
                 </div>
                 {/* Bottom-right full icon */}
                 <div className="w-8 h-8 rounded-full bg-cyan-accent text-slate-950 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(0,240,255,0.5)] group-hover:scale-110 transition-transform">
-                  <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+                  {item.muxPlaybackId ? (
+                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                  ) : (
+                    <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+                  )}
                 </div>
               </div>
             </div>
@@ -570,12 +608,25 @@ export function PortfolioGallery({
                     className="relative flex items-center justify-center rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.95)] border border-slate-800/80 bg-slate-950/40"
                     style={getLightboxFrameStyle(activeItem)}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={activeItem.src}
-                      alt={activeItem.title}
-                      className="w-full h-full object-contain block"
-                    />
+                    {activeItem.muxPlaybackId ? (
+                      <iframe
+                        key={activeItem.muxPlaybackId}
+                        src={`https://player.mux.com/${activeItem.muxPlaybackId}?autoplay=true`}
+                        title={activeItem.title}
+                        className="w-full h-full border-0 block bg-black"
+                        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={activeItem.src}
+                          alt={activeItem.title}
+                          className="w-full h-full object-contain block"
+                        />
+                      </>
+                    )}
                   </motion.div>
                 </AnimatePresence>
               </div>
