@@ -56,7 +56,7 @@ interface PosadaRouletteProps {
   onCelebrate: () => void;
 }
 
-const STORAGE_KEY = "alternika_posada_participants_v3";
+const STORAGE_KEY = "alternika_posada_participants_v4";
 
 function formatTimeNow(): string {
   return new Date().toLocaleTimeString("es-MX", {

@@ -36,6 +36,7 @@ export const INITIAL_PARTICIPANTS_NAMES: string[] = [
   "El güero",
   "Iván",
   "Sandy Pineda",
+  "Luisa Fernanda",
 ];
 
 export function createDefaultParticipants(): Participant[] {

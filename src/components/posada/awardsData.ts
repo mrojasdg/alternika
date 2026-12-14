@@ -40,6 +40,7 @@ export const AWARD_NOMINEES: string[] = [
   "El güero",
   "Iván",
   "Sandy Pineda",
+  "Luisa Fernanda",
 ];
 
 // Alphabetically sorted list for display in voting UI (keeps AWARD_NOMINEES indices intact for Supabase vote codes)
