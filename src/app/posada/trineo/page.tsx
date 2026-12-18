@@ -25,8 +25,9 @@ import { ConfettiOverlay } from "@/components/posada/FestiveEffects";
 import {
   playAdvanceSound,
   playPassSound,
-  playTickSound,
+  playCountdownBeep,
   playTimeUpSound,
+  unlockPosadaAudio,
 } from "@/components/posada/posadaSounds";
 
 interface TrineoCard {
@@ -39,7 +40,7 @@ interface TrineoCard {
 
 type GamePhase = "locked" | "ready" | "playing" | "finished";
 
-const ROUND_SECONDS = 180; // 3 minutos exactos
+const ROUND_SECONDS = 240; // 4 minutos exactos
 
 function formatClock(totalSec: number): string {
   const m = Math.floor(totalSec / 60);
@@ -151,9 +152,10 @@ export default function TrineoGamePage() {
     }
   };
 
-  // Start / Restart a fresh 3-minute round with new random images for the next team
+  // Start / Restart a fresh 4-minute round with new random images for the next team
   const startNewRound = useCallback(() => {
     if (allCards.length === 0) return;
+    if (soundEnabled) unlockPosadaAudio();
     setScore(0);
     setPassedCount(0);
     setSecondsLeft(ROUND_SECONDS);
@@ -162,7 +164,7 @@ export default function TrineoGamePage() {
     const first = drawNextCard(allCards, currentCard?.id);
     setCurrentCard(first);
     setPhase("playing");
-  }, [allCards, currentCard?.id, drawNextCard]);
+  }, [allCards, currentCard?.id, drawNextCard, soundEnabled]);
 
   // Green button: Avanza (+1 punto, next random image)
   const handleAdvance = useCallback(() => {
@@ -182,7 +184,7 @@ export default function TrineoGamePage() {
     setCurrentCard(next);
   }, [phase, soundEnabled, drawNextCard, allCards, currentCard?.id]);
 
-  // 3-minute countdown timer
+  // 4-minute countdown timer with crisp 1-second beep from 10 down to 1
   useEffect(() => {
     if (phase !== "playing") return;
 
@@ -196,10 +198,11 @@ export default function TrineoGamePage() {
           if (soundEnabled) playTimeUpSound();
           return 0;
         }
-        if (prev <= 11 && soundEnabled) {
-          playTickSound(0.16);
+        const nextSec = prev - 1;
+        if (nextSec <= 10 && nextSec >= 1 && soundEnabled) {
+          playCountdownBeep(nextSec);
         }
-        return prev - 1;
+        return nextSec;
       });
     }, 1000);
 
@@ -222,7 +225,7 @@ export default function TrineoGamePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [phase, handleAdvance, handlePass]);
 
-  const isLowTime = secondsLeft <= 15 && phase === "playing";
+  const isLowTime = secondsLeft <= 10 && phase === "playing";
 
   // =========================================================================
   // VIEW 1: LOCKED (PASSWORD GATE: Batmanabrira)
@@ -308,7 +311,7 @@ export default function TrineoGamePage() {
   if (phase === "playing" && currentCard) {
     return (
       <div className="h-[100dvh] w-full bg-[#070506] text-amber-50 font-sans flex flex-col overflow-hidden select-none">
-        {/* Compact Top Bar: Back | Giant 3:00 Timer | Score + Sound + Fullscreen */}
+        {/* Compact Top Bar: Back | Giant 4:00 Timer | Score + Sound + Fullscreen */}
         <header className="shrink-0 h-14 sm:h-16 px-3 sm:px-6 border-b border-amber-500/15 bg-[#0a0706] flex items-center justify-between gap-2">
           <button
             onClick={() => {
@@ -544,7 +547,7 @@ export default function TrineoGamePage() {
           <p className="text-sm sm:text-base text-amber-100/80">
             <strong className="text-amber-300">{allCards.length} imágenes</strong>{" "}
             listas en orden aleatorio ·{" "}
-            <strong className="text-white">3:00 minutos</strong> por equipo.
+            <strong className="text-white">4:00 minutos</strong> por equipo.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -553,7 +556,7 @@ export default function TrineoGamePage() {
               className="w-full sm:w-auto px-10 py-4 rounded-full bg-gradient-to-r from-[#f7d774] via-[#e4b038] to-[#c98e1e] hover:brightness-110 text-stone-950 font-black text-sm sm:text-base uppercase tracking-wider inline-flex items-center justify-center gap-2.5 shadow-[0_10px_35px_rgba(228,176,56,0.35)] active:scale-95 transition-transform"
             >
               <Play className="w-5 h-5 fill-stone-950" />
-              <span>Comenzar Juego (3:00)</span>
+              <span>Comenzar Juego (4:00)</span>
             </button>
 
             <button

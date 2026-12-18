@@ -81,7 +81,7 @@ export const POSADA_GAMES: PosadaGameItem[] = [
     title: "Trineo navideño",
     shortTitle: "Trineo navideño",
     description:
-      "Juego rápido por equipos con 3 minutos y fotos aleatorias (con contraseña hasta el día del evento).",
+      "Juego rápido por equipos con 4 minutos y fotos aleatorias (con contraseña hasta el día del evento).",
     badge: "Con contraseña",
     status: "ready",
     accent: "from-emerald-400 to-teal-500",

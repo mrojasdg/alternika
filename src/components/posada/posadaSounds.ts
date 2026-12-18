@@ -167,8 +167,57 @@ export function playPassSound() {
   }
 }
 
+export function unlockPosadaAudio() {
+  getAudioContext();
+}
+
 /**
- * Game-show "Time's Up" buzzer / bell chord when 3:00 hits 00:00
+ * Crisp game-show countdown beep for final 10 seconds (10, 9, 8... 1)
+ */
+export function playCountdownBeep(secondsRemaining: number) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  try {
+    const now = ctx.currentTime;
+    const isFinalThree = secondsRemaining <= 3;
+    const freq = isFinalThree ? 1046.5 : 880; // C6 for 3-2-1, A5 for 10..4
+    const duration = isFinalThree ? 0.22 : 0.16;
+
+    const osc = ctx.createOscillator();
+    const harmonic = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+
+    harmonic.type = "triangle";
+    harmonic.frequency.setValueAtTime(freq * 2, now);
+
+    const harmonicGain = ctx.createGain();
+    harmonicGain.gain.setValueAtTime(0.22, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(isFinalThree ? 0.34 : 0.28, now + 0.012);
+    gain.gain.setValueAtTime(isFinalThree ? 0.32 : 0.26, now + duration * 0.65);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    harmonic.connect(harmonicGain);
+    harmonicGain.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    harmonic.start(now);
+    osc.stop(now + duration + 0.02);
+    harmonic.stop(now + duration + 0.02);
+  } catch {
+    // Ignore audio errors
+  }
+}
+
+/**
+ * Game-show "Time's Up" buzzer / bell chord when 4:00 hits 00:00
  */
 export function playTimeUpSound() {
   const ctx = getAudioContext();
@@ -182,12 +231,12 @@ export function playTimeUpSound() {
       osc.type = "sawtooth";
       osc.frequency.setValueAtTime(freq, start);
       gain.gain.setValueAtTime(0.001, start);
-      gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+      gain.gain.linearRampToValueAtTime(0.24, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(start);
-      osc.stop(start + 0.38);
+      osc.stop(start + 0.48);
     });
   } catch {
     // Ignore audio errors
