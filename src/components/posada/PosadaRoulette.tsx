@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, type MutableRefObject } from "react";
 import {
   Users,
   UserCheck,
@@ -51,9 +51,23 @@ interface Group10Result {
 
 type DrawResult = SingleResult | TeamsResult | Group10Result;
 
+import { PosadaTVState } from "@/lib/posada-remote";
+
+export interface PosadaRouletteRemoteApi {
+  spinSingle: () => void;
+  drawTeams6v6: () => void;
+  drawGroup10: () => void;
+  closeModal: () => void;
+  activateAll: () => void;
+  excludeLast: () => void;
+  getState: () => NonNullable<PosadaTVState["ruleta"]>;
+}
+
 interface PosadaRouletteProps {
   soundEnabled: boolean;
   onCelebrate: () => void;
+  remoteApiRef?: MutableRefObject<PosadaRouletteRemoteApi | null>;
+  onRemoteStateChange?: (state: NonNullable<PosadaTVState["ruleta"]>) => void;
 }
 
 const STORAGE_KEY = "alternika_posada_participants_v4";
@@ -68,6 +82,8 @@ function formatTimeNow(): string {
 export function PosadaRoulette({
   soundEnabled,
   onCelebrate,
+  remoteApiRef,
+  onRemoteStateChange,
 }: PosadaRouletteProps) {
   const [participants, setParticipants] = useState<Participant[]>(() =>
     createDefaultParticipants()
@@ -601,6 +617,66 @@ export function PosadaRoulette({
     setWarningMsg(null);
     setParticipants(createDefaultParticipants());
   };
+
+  // Build concise summary for mobile remote display
+  const getRemoteSnapshot = useCallback((): NonNullable<
+    PosadaTVState["ruleta"]
+  > => {
+    let lastSummary: string | undefined;
+    if (currentResult) {
+      if (currentResult.type === "single") {
+        lastSummary = `Ganador: ${currentResult.winner.name}`;
+      } else if (currentResult.type === "teams6v6") {
+        lastSummary = `Equipos 6 vs 6 (${currentResult.teamA.length + currentResult.teamB.length} personas)`;
+      } else {
+        lastSummary = `10 personas seleccionadas`;
+      }
+    }
+    return {
+      isSpinning,
+      activeCount: activeParticipants.length,
+      totalCount: participants.length,
+      modalOpen: showResultModal,
+      lastSummary,
+    };
+  }, [
+    currentResult,
+    isSpinning,
+    activeParticipants.length,
+    participants.length,
+    showResultModal,
+  ]);
+
+  // Keep remote API ref up to date on every render
+  useEffect(() => {
+    if (!remoteApiRef) return;
+    remoteApiRef.current = {
+      spinSingle: handleSpinSingle,
+      drawTeams6v6: handleDrawTeams6v6,
+      drawGroup10: handleDrawGroup10,
+      closeModal: () => setShowResultModal(false),
+      activateAll: handleActivateAll,
+      excludeLast: () => {
+        if (!currentResult) return;
+        if (currentResult.type === "single") {
+          handleExcludeList([currentResult.winner.id]);
+        } else if (currentResult.type === "teams6v6") {
+          handleExcludeList([
+            ...currentResult.teamA.map((p) => p.id),
+            ...currentResult.teamB.map((p) => p.id),
+          ]);
+        } else {
+          handleExcludeList(currentResult.members.map((p) => p.id));
+        }
+        setShowResultModal(false);
+      },
+      getState: getRemoteSnapshot,
+    };
+  });
+
+  useEffect(() => {
+    onRemoteStateChange?.(getRemoteSnapshot());
+  }, [getRemoteSnapshot, onRemoteStateChange]);
 
   const handleAddParticipant = (e: React.FormEvent) => {
     e.preventDefault();

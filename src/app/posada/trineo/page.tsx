@@ -29,6 +29,13 @@ import {
   playTimeUpSound,
   unlockPosadaAudio,
 } from "@/components/posada/posadaSounds";
+import { PosadaTVButton } from "@/components/posada/PosadaTVButton";
+import {
+  PosadaRemoteCommand,
+  PosadaTVState,
+  readTVRemotePassword,
+  usePosadaTVRemote,
+} from "@/lib/posada-remote";
 
 interface TrineoCard {
   id: string;
@@ -119,37 +126,60 @@ export default function TrineoGamePage() {
     [preloadUpcoming]
   );
 
+  // Shared unlock helper (used both by manual password form and TV remote)
+  const unlockDeckWithPassword = useCallback(
+    async (rawPassword: string, autoStartRound = false): Promise<boolean> => {
+      const cleaned = rawPassword.trim();
+      if (!cleaned) return false;
+
+      setCheckingPass(true);
+      setPasswordError(null);
+      try {
+        const res = await fetch("/api/posada/trineo", {
+          method: "GET",
+          headers: { "x-trineo-password": cleaned },
+          cache: "no-store",
+        });
+        const data = await res.json();
+        if (!res.ok || !Array.isArray(data?.cards)) {
+          setPasswordError(data?.error || "Contraseña incorrecta");
+          return false;
+        }
+
+        const loaded: TrineoCard[] = data.cards;
+        setAllCards(loaded);
+        deckQueueRef.current = shuffleArray(loaded);
+        preloadUpcoming(deckQueueRef.current);
+        setPasswordInput("");
+
+        if (autoStartRound && loaded.length > 0) {
+          setScore(0);
+          setPassedCount(0);
+          setSecondsLeft(ROUND_SECONDS);
+          setShowGalleryPreview(false);
+          const first = deckQueueRef.current.shift() || loaded[0];
+          preloadUpcoming(deckQueueRef.current);
+          setCurrentCard(first);
+          setPhase("playing");
+        } else {
+          setPhase("ready");
+        }
+        return true;
+      } catch {
+        setPasswordError("Error de conexión. Intenta de nuevo.");
+        return false;
+      } finally {
+        setCheckingPass(false);
+      }
+    },
+    [preloadUpcoming]
+  );
+
   // Unlock game with password (verified server-side)
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = passwordInput.trim();
-    if (!cleaned || checkingPass) return;
-
-    setCheckingPass(true);
-    setPasswordError(null);
-    try {
-      const res = await fetch("/api/posada/trineo", {
-        method: "GET",
-        headers: { "x-trineo-password": cleaned },
-        cache: "no-store",
-      });
-      const data = await res.json();
-      if (!res.ok || !Array.isArray(data?.cards)) {
-        setPasswordError(data?.error || "Contraseña incorrecta");
-        return;
-      }
-
-      const loaded: TrineoCard[] = data.cards;
-      setAllCards(loaded);
-      deckQueueRef.current = shuffleArray(loaded);
-      preloadUpcoming(deckQueueRef.current);
-      setPasswordInput("");
-      setPhase("ready");
-    } catch {
-      setPasswordError("Error de conexión. Intenta de nuevo.");
-    } finally {
-      setCheckingPass(false);
-    }
+    if (!passwordInput.trim() || checkingPass) return;
+    await unlockDeckWithPassword(passwordInput, false);
   };
 
   // Start / Restart a fresh 4-minute round with new random images for the next team
@@ -227,6 +257,115 @@ export default function TrineoGamePage() {
 
   const isLowTime = secondsLeft <= 10 && phase === "playing";
 
+  // Keep latest state snapshot for TV Remote sync
+  const stateRef = useRef<PosadaTVState>({
+    route: "trineo",
+    soundEnabled: true,
+    updatedAt: 0,
+    trineo: {
+      phase: "locked",
+      secondsLeft: ROUND_SECONDS,
+      score: 0,
+      passedCount: 0,
+      totalCards: 0,
+    },
+  });
+
+  stateRef.current = {
+    route: "trineo",
+    soundEnabled,
+    updatedAt: Date.now(),
+    trineo: {
+      phase,
+      secondsLeft,
+      score,
+      passedCount,
+      totalCards: allCards.length,
+      currentTitle: phase === "playing" ? currentCard?.title : undefined,
+    },
+  };
+
+  const getLatestState = useCallback(() => stateRef.current, []);
+
+  const handleRemoteCommand = useCallback(
+    (cmd: PosadaRemoteCommand) => {
+      switch (cmd.type) {
+        case "tv:toggle-sound":
+          setSoundEnabled((s) => !s);
+          break;
+        case "tv:confetti":
+          setConfettiKey((k) => k + 1);
+          break;
+        case "trineo:unlock":
+          if (phase === "locked" && cmd.password) {
+            void unlockDeckWithPassword(cmd.password, false);
+          }
+          break;
+        case "trineo:start":
+          if (allCards.length > 0) {
+            startNewRound();
+          } else {
+            const pass = cmd.password || readTVRemotePassword();
+            if (pass) {
+              void unlockDeckWithPassword(pass, true);
+            }
+          }
+          break;
+        case "trineo:advance":
+          handleAdvance();
+          break;
+        case "trineo:pass":
+          handlePass();
+          break;
+        case "trineo:stop":
+          if (phase === "playing" || phase === "finished") {
+            setPhase("ready");
+            setCurrentCard(null);
+          }
+          break;
+      }
+    },
+    [
+      phase,
+      allCards.length,
+      startNewRound,
+      handleAdvance,
+      handlePass,
+      unlockDeckWithPassword,
+    ]
+  );
+
+  const { tvMode, status, enableTVMode, disableTVMode, broadcastState } =
+    usePosadaTVRemote("trineo", handleRemoteCommand, getLatestState);
+
+  // Auto-unlock Trineo on TV when arriving via remote navigation with verified password
+  const autoUnlockedRef = useRef(false);
+  useEffect(() => {
+    if (!tvMode || phase !== "locked" || autoUnlockedRef.current) return;
+    const savedPass = readTVRemotePassword();
+    if (savedPass) {
+      autoUnlockedRef.current = true;
+      void unlockDeckWithPassword(savedPass, false);
+    }
+  }, [tvMode, phase, unlockDeckWithPassword]);
+
+  // Push live state to phone whenever game state changes
+  useEffect(() => {
+    if (tvMode) {
+      broadcastState(stateRef.current);
+    }
+  }, [
+    tvMode,
+    phase,
+    secondsLeft,
+    score,
+    passedCount,
+    allCards.length,
+    currentCard?.id,
+    soundEnabled,
+    broadcastState,
+  ]);
+
   // =========================================================================
   // VIEW 1: LOCKED (PASSWORD GATE: Batmanabrira)
   // =========================================================================
@@ -241,6 +380,12 @@ export default function TrineoGamePage() {
             <ArrowLeft className="w-4 h-4 text-amber-400" />
             <span>Posada Pineda 2026</span>
           </Link>
+          <PosadaTVButton
+            tvMode={tvMode}
+            status={status}
+            onEnable={enableTVMode}
+            onDisable={disableTVMode}
+          />
         </header>
 
         <main className="flex-1 flex items-center justify-center p-4">
@@ -341,6 +486,13 @@ export default function TrineoGamePage() {
               {score} {score === 1 ? "pt" : "pts"}
             </span>
 
+            <PosadaTVButton
+              tvMode={tvMode}
+              status={status}
+              onEnable={enableTVMode}
+              onDisable={disableTVMode}
+            />
+
             <button
               onClick={() => setSoundEnabled((s) => !s)}
               className="w-9 h-9 rounded-full bg-[#120d0a] border border-amber-500/25 text-amber-300 flex items-center justify-center"
@@ -425,17 +577,25 @@ export default function TrineoGamePage() {
             <ArrowLeft className="w-4 h-4 text-amber-400" />
             <span>Posada</span>
           </Link>
-          <button
-            onClick={toggleFullscreen}
-            className="hidden sm:flex w-9 h-9 rounded-full bg-[#120d0a] border border-amber-500/25 text-amber-200 items-center justify-center"
-            aria-label="Pantalla completa"
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-4 h-4" />
-            ) : (
-              <Maximize2 className="w-4 h-4" />
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <PosadaTVButton
+              tvMode={tvMode}
+              status={status}
+              onEnable={enableTVMode}
+              onDisable={disableTVMode}
+            />
+            <button
+              onClick={toggleFullscreen}
+              className="hidden sm:flex w-9 h-9 rounded-full bg-[#120d0a] border border-amber-500/25 text-amber-200 items-center justify-center"
+              aria-label="Pantalla completa"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 flex items-center justify-center p-5">
@@ -509,6 +669,13 @@ export default function TrineoGamePage() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <PosadaTVButton
+            tvMode={tvMode}
+            status={status}
+            onEnable={enableTVMode}
+            onDisable={disableTVMode}
+          />
+
           <button
             onClick={() => setSoundEnabled((s) => !s)}
             className="w-9 h-9 rounded-full bg-[#120d0a] border border-amber-500/25 text-amber-300 flex items-center justify-center"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import {
   Volume2,
@@ -15,8 +15,17 @@ import {
   PosadaGameId,
   PosadaGameItem,
 } from "@/components/posada/posadaData";
-import { PosadaRoulette } from "@/components/posada/PosadaRoulette";
+import {
+  PosadaRoulette,
+  PosadaRouletteRemoteApi,
+} from "@/components/posada/PosadaRoulette";
 import { ConfettiOverlay } from "@/components/posada/FestiveEffects";
+import { PosadaTVButton } from "@/components/posada/PosadaTVButton";
+import {
+  PosadaRemoteCommand,
+  PosadaTVState,
+  usePosadaTVRemote,
+} from "@/lib/posada-remote";
 
 export default function PosadaPage() {
   const [activeGameId, setActiveGameId] = useState<PosadaGameId>("ruleta");
@@ -24,8 +33,82 @@ export default function PosadaPage() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
 
+  const rouletteApiRef = useRef<PosadaRouletteRemoteApi | null>(null);
+  const soundEnabledRef = useRef(soundEnabled);
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
   const activeGame: PosadaGameItem =
     POSADA_GAMES.find((g) => g.id === activeGameId) || POSADA_GAMES[0];
+
+  const getLatestState = useCallback((): PosadaTVState => {
+    return {
+      route: "ruleta",
+      soundEnabled: soundEnabledRef.current,
+      updatedAt: Date.now(),
+      ruleta: rouletteApiRef.current?.getState() ?? {
+        isSpinning: false,
+        activeCount: 32,
+        totalCount: 32,
+        modalOpen: false,
+      },
+    };
+  }, []);
+
+  const handleRemoteCommand = useCallback((cmd: PosadaRemoteCommand) => {
+    switch (cmd.type) {
+      case "tv:toggle-sound":
+        setSoundEnabled((s) => !s);
+        break;
+      case "tv:confetti":
+        setConfettiKey((k) => k + 1);
+        break;
+      case "ruleta:spin-single":
+        setActiveGameId("ruleta");
+        rouletteApiRef.current?.spinSingle();
+        break;
+      case "ruleta:draw-teams":
+        setActiveGameId("ruleta");
+        rouletteApiRef.current?.drawTeams6v6();
+        break;
+      case "ruleta:draw-group10":
+        setActiveGameId("ruleta");
+        rouletteApiRef.current?.drawGroup10();
+        break;
+      case "ruleta:close-modal":
+        rouletteApiRef.current?.closeModal();
+        break;
+      case "ruleta:activate-all":
+        rouletteApiRef.current?.activateAll();
+        break;
+      case "ruleta:exclude-last":
+        rouletteApiRef.current?.excludeLast();
+        break;
+    }
+  }, []);
+
+  const { tvMode, status, enableTVMode, disableTVMode, broadcastState } =
+    usePosadaTVRemote("ruleta", handleRemoteCommand, getLatestState);
+
+  useEffect(() => {
+    if (tvMode) {
+      broadcastState();
+    }
+  }, [soundEnabled, tvMode, broadcastState]);
+
+  const handleRouletteStateChange = useCallback(
+    (ruletaState: NonNullable<PosadaTVState["ruleta"]>) => {
+      if (!tvMode) return;
+      broadcastState({
+        route: "ruleta",
+        soundEnabled: soundEnabledRef.current,
+        updatedAt: Date.now(),
+        ruleta: ruletaState,
+      });
+    },
+    [tvMode, broadcastState]
+  );
 
   useEffect(() => {
     const handleFsChange = () => {
@@ -73,6 +156,13 @@ export default function PosadaPage() {
             </h1>
 
             <div className="flex items-center gap-2 shrink-0">
+              <PosadaTVButton
+                tvMode={tvMode}
+                status={status}
+                onEnable={enableTVMode}
+                onDisable={disableTVMode}
+              />
+
               <button
                 onClick={() => setSoundEnabled((s) => !s)}
                 className="w-9 h-9 rounded-full bg-[#120d0a] border border-amber-500/25 text-amber-300 flex items-center justify-center transition-colors hover:border-amber-400/50"
@@ -163,6 +253,8 @@ export default function PosadaPage() {
           <PosadaRoulette
             soundEnabled={soundEnabled}
             onCelebrate={triggerConfetti}
+            remoteApiRef={rouletteApiRef}
+            onRemoteStateChange={handleRouletteStateChange}
           />
         ) : (
           <section className="max-w-md mx-auto my-14 rounded-3xl bg-[#100b09] border border-amber-500/25 p-8 sm:p-10 text-center space-y-5">

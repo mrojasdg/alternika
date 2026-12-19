@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -28,6 +28,13 @@ import {
 } from "@/components/posada/awardsData";
 import { ConfettiOverlay } from "@/components/posada/FestiveEffects";
 import { playTickSound, playWinFanfare } from "@/components/posada/posadaSounds";
+import { PosadaTVButton } from "@/components/posada/PosadaTVButton";
+import {
+  PosadaRemoteCommand,
+  PosadaTVState,
+  readTVRemotePassword,
+  usePosadaTVRemote,
+} from "@/lib/posada-remote";
 
 interface RankedEntry {
   name: string;
@@ -275,11 +282,160 @@ export default function PosadaPremiosPage() {
     return () => window.removeEventListener("keydown", handleKey);
   }, [ceremonyIndex, handleCeremonyNext, handleCeremonyPrev]);
 
-  const handleRevealCeremony = (catId: string) => {
-    setCeremonyRevealed((prev) => ({ ...prev, [catId]: true }));
-    setConfettiKey((k) => k + 1);
-    if (soundEnabled) playWinFanfare();
+  const handleRevealCeremony = useCallback(
+    (catId: string) => {
+      setCeremonyRevealed((prev) => ({ ...prev, [catId]: true }));
+      setConfettiKey((k) => k + 1);
+      if (soundEnabled) playWinFanfare();
+    },
+    [soundEnabled]
+  );
+
+  // Keep latest Premios state for TV Remote sync
+  const stateRef = useRef<PosadaTVState>({
+    route: "premios",
+    soundEnabled: true,
+    updatedAt: 0,
+    premios: {
+      unlocked: false,
+      totalVotes: 0,
+      ceremonyOpen: false,
+      ceremonyIndex: 0,
+      categoryCount: AWARD_CATEGORIES.length,
+    },
+  });
+
+  stateRef.current = {
+    route: "premios",
+    soundEnabled,
+    updatedAt: Date.now(),
+    premios: {
+      unlocked: Boolean(adminPassword && resultsData),
+      totalVotes: resultsData?.totalVotes ?? 0,
+      ceremonyOpen: ceremonyIndex !== null,
+      ceremonyIndex: ceremonyIndex ?? 0,
+      categoryCount: resultsData?.categories.length ?? AWARD_CATEGORIES.length,
+      currentCategoryTitle: activeCeremonyCat?.title,
+      currentCategoryNumber: activeCeremonyCat?.number,
+      currentRevealed: activeCeremonyCat
+        ? Boolean(ceremonyRevealed[activeCeremonyCat.categoryId])
+        : false,
+      currentTop1: activeCeremonyCat?.top3[0]?.name,
+    },
   };
+
+  const getLatestState = useCallback(() => stateRef.current, []);
+
+  const handleRemoteCommand = useCallback(
+    (cmd: PosadaRemoteCommand) => {
+      switch (cmd.type) {
+        case "tv:toggle-sound":
+          setSoundEnabled((s) => !s);
+          break;
+        case "tv:confetti":
+          setConfettiKey((k) => k + 1);
+          break;
+        case "premios:unlock": {
+          const pass = cmd.password || readTVRemotePassword();
+          if (pass) {
+            void fetchResults(pass).then((r) => {
+              if (r.ok) {
+                setAdminPassword(pass);
+                setShowPasswordModal(false);
+              }
+            });
+          }
+          break;
+        }
+        case "premios:refresh": {
+          const pass = adminPassword || cmd.password || readTVRemotePassword();
+          if (pass) {
+            void fetchResults(pass).then((r) => {
+              if (r.ok && !adminPassword) setAdminPassword(pass);
+            });
+          }
+          break;
+        }
+        case "premios:ceremony-open": {
+          const targetIdx = typeof cmd.index === "number" ? cmd.index : 0;
+          if (resultsData) {
+            setCeremonyIndex(targetIdx);
+          } else {
+            const pass = adminPassword || cmd.password || readTVRemotePassword();
+            if (pass) {
+              void fetchResults(pass).then((r) => {
+                if (r.ok) {
+                  setAdminPassword(pass);
+                  setShowPasswordModal(false);
+                  setCeremonyIndex(targetIdx);
+                }
+              });
+            }
+          }
+          break;
+        }
+        case "premios:ceremony-close":
+          setCeremonyIndex(null);
+          break;
+        case "premios:ceremony-next":
+          handleCeremonyNext();
+          break;
+        case "premios:ceremony-prev":
+          handleCeremonyPrev();
+          break;
+        case "premios:ceremony-goto":
+          if (resultsData && cmd.index >= 0 && cmd.index < resultsData.categories.length) {
+            setCeremonyIndex(cmd.index);
+          }
+          break;
+        case "premios:ceremony-reveal":
+          if (activeCeremonyCat) {
+            handleRevealCeremony(activeCeremonyCat.categoryId);
+          }
+          break;
+      }
+    },
+    [
+      adminPassword,
+      resultsData,
+      activeCeremonyCat,
+      fetchResults,
+      handleCeremonyNext,
+      handleCeremonyPrev,
+      handleRevealCeremony,
+    ]
+  );
+
+  const { tvMode, status, enableTVMode, disableTVMode, broadcastState } =
+    usePosadaTVRemote("premios", handleRemoteCommand, getLatestState);
+
+  // Auto-load results when TV arrives on /posada/premios from remote with verified password
+  const autoUnlockedRef = useRef(false);
+  useEffect(() => {
+    if (!tvMode || adminPassword || autoUnlockedRef.current) return;
+    const savedPass = readTVRemotePassword();
+    if (savedPass) {
+      autoUnlockedRef.current = true;
+      void fetchResults(savedPass).then((r) => {
+        if (r.ok) setAdminPassword(savedPass);
+      });
+    }
+  }, [tvMode, adminPassword, fetchResults]);
+
+  // Push live state to phone whenever awards/ceremony state changes
+  useEffect(() => {
+    if (tvMode) {
+      broadcastState(stateRef.current);
+    }
+  }, [
+    tvMode,
+    adminPassword,
+    resultsData,
+    ceremonyIndex,
+    ceremonyRevealed,
+    soundEnabled,
+    broadcastState,
+  ]);
 
   return (
     <div className="min-h-screen bg-[#070506] text-amber-50 font-sans selection:bg-amber-400 selection:text-stone-950">
@@ -299,6 +455,13 @@ export default function PosadaPremiosPage() {
           </Link>
 
           <div className="flex items-center gap-2">
+            <PosadaTVButton
+              tvMode={tvMode}
+              status={status}
+              onEnable={enableTVMode}
+              onDisable={disableTVMode}
+            />
+
             {adminPassword ? (
               <button
                 onClick={handleLockResults}

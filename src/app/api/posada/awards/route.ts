@@ -11,13 +11,14 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
 
-const AWARDS_ADMIN_PASSWORD =
-  process.env.POSADA_AWARDS_PASSWORD || "batmanabrira";
+const AWARDS_ADMIN_PASSWORD = (
+  process.env.POSADA_AWARDS_PASSWORD || "batmanabrira"
+).toLowerCase();
 
 function isAdminAuthorized(req: NextRequest): boolean {
   const headerPass = req.headers.get("x-awards-password")?.trim();
   const queryPass = req.nextUrl.searchParams.get("password")?.trim();
-  const provided = headerPass || queryPass || "";
+  const provided = (headerPass || queryPass || "").toLowerCase();
   return provided === AWARDS_ADMIN_PASSWORD;
 }
 
