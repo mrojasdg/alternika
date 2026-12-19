@@ -50,7 +50,8 @@ export function createDefaultParticipants(): Participant[] {
 export type PosadaGameId =
   | "ruleta"
   | "trineo-navideno"
-  | "navidad-pineda-awards";
+  | "navidad-pineda-awards"
+  | "escaleta";
 
 export interface PosadaGameItem {
   id: PosadaGameId;
@@ -99,6 +100,17 @@ export const POSADA_GAMES: PosadaGameItem[] = [
     accent: "from-amber-300 to-yellow-500",
     emoji: "🏆",
     href: "/posada/premios",
+  },
+  {
+    id: "escaleta",
+    title: "Escaleta",
+    shortTitle: "Escaleta",
+    description: "Orden de actividades de la Posada Pineda 2026.",
+    badge: "Disponible",
+    status: "ready",
+    accent: "from-amber-200 to-amber-500",
+    emoji: "📋",
+    href: "/posada/escaleta",
   },
 ];
 

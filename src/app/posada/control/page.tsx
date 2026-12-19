@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import Link from "next/link";
 import {
   Lock,
   Eye,
@@ -27,6 +28,7 @@ import {
   Clock,
   Trophy,
   UserMinus,
+  ClipboardList,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -361,6 +363,15 @@ export default function PosadaRemoteControlPage() {
 
           {/* Global Quick Actions */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <Link
+              href="/posada/escaleta"
+              className="w-9 h-9 rounded-full bg-[#140e0a] border border-amber-500/30 text-amber-200 flex items-center justify-center active:scale-90 transition-transform"
+              title="Ver Escaleta de la noche"
+              aria-label="Ver Escaleta de la noche"
+            >
+              <ClipboardList className="w-4 h-4" />
+            </Link>
+
             <button
               type="button"
               onClick={() =>
